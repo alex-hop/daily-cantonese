@@ -340,6 +340,11 @@ h2{font-size:18px;margin:22px 0 10px}
 .jptab .say,.jptones .say{margin:0;white-space:nowrap}.jpchart{width:100%;max-width:420px;height:auto;aspect-ratio:300/130;display:block;margin:8px auto;color:inherit}
 .jptones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jptones .say{display:grid;grid-template-columns:auto 1fr;column-gap:8px;text-align:left;align-items:center;padding:8px 10px;border-radius:12px}.jptones b{grid-row:span 2;font-size:22px;color:var(--accent)}.jptones small{grid-column:2;color:var(--mute);font-size:12px;white-space:normal}
 .opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hbtns{display:flex;gap:8px;align-items:center}.setb{width:40px;height:40px;border-radius:20px;background:rgba(0,0,0,.22);color:inherit;display:grid;place-items:center}
+.sethead{display:flex;align-items:center;gap:10px}.sethead .x{font-size:22px}
+.go.danger{background:#b3261e;color:#fff;box-shadow:0 4px 0 #7a1a14}.go.danger:disabled{opacity:.45}
+.delbox{margin-top:10px;background:var(--card);border:2px solid #b3261e;border-radius:14px;padding:12px;display:grid;gap:10px}.delbox p{margin:0}.delbox input{font-size:16px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:inherit}
+body[data-jph="1"] .jp:not(.shown){filter:blur(7px);cursor:pointer;user-select:none}
 </style>
 </head>
 <body>
@@ -957,7 +962,7 @@ function toast(msg){const t=document.createElement('div');t.className='toast';t.
 function findVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/zh[-_]HK|yue/i.test(v.lang))||null}catch(e){voice=null}}
 try{findVoice();speechSynthesis.onvoiceschanged=findVoice}catch(e){}
 const canSpeak=()=>!!voice&&S.set.audio;
-function speak(t){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+function speak(t){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=S.set.rate||.85;speechSynthesis.speak(u)}catch(e){}}
 
 /* ---------- scheduling ---------- */
 const card=n=>S.cards['c'+n];
@@ -1099,8 +1104,9 @@ function applyFreezes(){
 }
 
 /* ---------- shell: tabs ---------- */
-function show(){bfStop();if(!S.onb&&!needsOnb())S.onb=1;if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
+function show(){bfStop();if(S.set.order!=='map')S.set.order='map';applyLook();if(!S.onb&&!needsOnb())S.onb=1;if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else if(tab==='settings')settings();else home()}
 const tabsHTML=()=>`<nav class="tabs" aria-label="Sections">${[['home','學','Learn'],['map','圖','Map'],['shop','買','Shop'],['words','獎','Awards']].map(([id,z,n])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="zh">${z}</span>${n}</button>`).join('')}</nav>`;
+document.addEventListener('click',e=>{const j=e.target.closest&&e.target.closest('.jp');if(j&&document.body.dataset.jph==='1')j.classList.add('shown')});
 function bindTabs(){app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;preview=null;show()})}
 const coinsHTML=()=>`<span class="coins">HK$ <b>${S.coins}</b></span>`;
 
@@ -1116,7 +1122,7 @@ function home(){
   const wx=weekXP(),wk=weekStart(t),claimable=wx>=S.set.goal&&!S.weeks[wk];
   app.innerHTML=`<div class="scrollv">
   <section class="hero pad">
-    <div class="htop"><b>Daily Cantonese</b>${coinsHTML()}</div>
+    <div class="htop"><b>Daily Cantonese</b><span class="hbtns">${coinsHTML()}<button class="setb" id="setb" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button></span></div>
     <div class="hmain">
       <div class="ava-wrap">${avatarSVG(S.eq)}<button class="ava-edit" id="edit">Dress up</button></div>
       <div class="lv"><small>Level ${L}</small><div class="t">${esc(tt[1])}</div><div class="tj">${esc(tt[2])} · ${esc(tt[3])}</div>
@@ -1137,28 +1143,43 @@ function home(){
     <div class="modes">${MODES.map(m=>{const lock=false;return `<button class="mode${lock?' locked':''}" data-mode="${m.id}"><span class="zh">${m.zh}</span><b>${esc(m.name)}</b><small>${lock?`Unlocks at level ${m.lvl}`:(m.id==='cards'?flashSummary():esc(m.d))}</small></button>`}).join('')}</div>
     <h2>Progress</h2>
     <div class="stats"><div><b>${p.due.length}</b><small>due today</small></div><div><b>${learned}</b><small>learning</small></div><div><b>${strong}</b><small>strong</small></div></div>
-    <h2>Settings</h2>
+    <div style="height:20px"></div>
+  </section></div>${tabsHTML()}`;
+  bindTabs();
+  document.getElementById('edit').onclick=()=>{tab='shop';show()};document.getElementById('setb').onclick=()=>{tab='settings';show()};
+  document.getElementById('go').onclick=()=>{sess=buildSession(doneToday||!total);if(!sess.q.length){show();return}render()};
+  const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const jpb=document.getElementById('jpi');if(jpb)jpb.onclick=()=>jpIntro(0);const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
+  const cb=document.getElementById('claim');if(cb)cb.onclick=()=>{S.weeks[wk]=1;S.coins+=50;S.hints++;save();toast('Weekly goal reward: HK$50 and a hint');show()};
+  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
+  const mc=document.getElementById('mapcta');if(mc)mc.onclick=()=>{tab='map';show()};
+}
+
+function settings(){
+  app.innerHTML=`<div class="scrollv"><section class="shead pad"><div class="sethead"><button class="x" id="sback" aria-label="Back">←</button><h1>Settings</h1></div></section>
+  <section class="pad">
+    <h2>Learning</h2>
     <div class="row"><span>New words a day</span><div class="seg" id="np">${[3,5,8,12].map(n=>`<button aria-pressed="${S.set.np===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
-    <div class="row"><span>New words come from</span><div class="seg" id="order"><button aria-pressed="${S.set.order==='map'}" data-v="map">Map</button><button aria-pressed="${S.set.order==='new'}" data-v="new">Recent</button><button aria-pressed="${S.set.order==='old'}" data-v="old">Oldest</button><button aria-pressed="${S.set.order==='book'}" data-v="book">Textbooks</button><button aria-pressed="${S.set.order==='edb'}" data-v="edb">School list</button></div></div>
     <div class="row"><span>Weekly goal</span><div class="seg" id="goal">${[500,1000,1500].map(n=>`<button aria-pressed="${S.set.goal===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
     <div class="row"><span>Show simplified</span><div class="seg" id="simp"><button aria-pressed="${!S.set.simp}" data-v="0">Off</button><button aria-pressed="${S.set.simp}" data-v="1">On</button></div></div>
     <div class="row"><span>Audio${voice?'':' (no Cantonese voice found)'}</span><div class="seg" id="audio"><button aria-pressed="${!S.set.audio}" data-v="0">Off</button><button aria-pressed="${S.set.audio}" data-v="1">On</button></div></div>
+    <div class="row"><span>Jyutping under words</span><div class="seg" id="jph"><button aria-pressed="${S.set.jph!==1}" data-v="0">Show</button><button aria-pressed="${S.set.jph===1}" data-v="1">Tap to show</button></div></div>
+    <div class="row"><span>Speech speed</span><div class="seg" id="rate"><button aria-pressed="${(S.set.rate||.85)<.8}" data-v=".6">Slow</button><button aria-pressed="${(S.set.rate||.85)>=.8}" data-v=".85">Normal</button></div></div>
+    <div class="row"><span>Timers in boss fights</span><div class="seg" id="btm"><button aria-pressed="${S.set.btimer!==0}" data-v="1">On</button><button aria-pressed="${S.set.btimer===0}" data-v="0">Off</button></div></div>
+    <div class="row"><span>Appearance</span><div class="seg" id="look"><button aria-pressed="${!S.set.look}" data-v="">Auto</button><button aria-pressed="${S.set.look==='light'}" data-v="light">Light</button><button aria-pressed="${S.set.look==='dark'}" data-v="dark">Dark</button></div></div>
     <div class="row"><span>Placement test${S.place?` (last: ${esc(OB_BANDS[S.place.band][2])})`:''}</span><div class="seg"><button id="replace">Take it again</button></div></div>
     <p class="foot">${V.length} words and ${G.length} grammar patterns. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
     <h2>Backup</h2>
     <p class="foot" style="text-align:left;margin-top:0">Move your progress to another copy of the app, or keep a safe copy.</p>
     <div class="row2"><button class="go sec" id="bkcopy">Copy backup</button>${window.claude?'':'<button class="go sec" id="bkfile">Save file</button>'}<button class="go sec" id="bkrest">Restore</button></div>
     <div id="bkbox" hidden style="margin-top:10px"><textarea id="bktxt" rows="4" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px;font:13px monospace" placeholder="Paste a backup here, or choose a backup file"></textarea><div class="row2" style="margin-top:8px"><label class="go sec" style="display:flex;align-items:center;justify-content:center">Choose file<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label><button class="go" id="bkgo">Restore this backup</button></div><p class="foot" style="text-align:left">Restoring replaces the progress in this copy of the app.</p></div>
+    <h2>Delete progress</h2>
+    <p class="foot" style="text-align:left;margin-top:0">Start again from scratch. This deletes your words, reviews, level, HK$, avatar, items and awards${window.claude?' on this device and in your account':' on this device'}.</p>
+    <button class="go danger" id="del">Delete all progress</button>
+    <div id="delbox" class="delbox" hidden><p><b>This can't be undone.</b> Copy a backup first if you might want your progress back. Type <b>delete</b> to confirm.</p><input id="deltxt" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type delete to confirm"><div class="row2"><button class="go sec" id="delno">Cancel</button><button class="go danger" id="delyes" disabled>Delete everything</button></div></div>
     <div style="height:20px"></div>
   </section></div>${tabsHTML()}`;
-  bindTabs();
-  document.getElementById('edit').onclick=()=>{tab='shop';show()};
-  document.getElementById('go').onclick=()=>{sess=buildSession(doneToday||!total);if(!sess.q.length){show();return}render()};
-  const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const jpb=document.getElementById('jpi');if(jpb)jpb.onclick=()=>jpIntro(0);const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
-  const cb=document.getElementById('claim');if(cb)cb.onclick=()=>{S.weeks[wk]=1;S.coins+=50;S.hints++;save();toast('Weekly goal reward: HK$50 and a hint');show()};
-  app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
-  const mc=document.getElementById('mapcta');if(mc)mc.onclick=()=>{tab='map';show()};
-  const seg=(id,f)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();show()};
+  bindTabs();document.getElementById('sback').onclick=()=>{tab='home';show()};
+  const seg=(id,f)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();applyLook();show()};
   const bkStr=()=>JSON.stringify({app:'daily-cantonese',when:new Date().toISOString(),S});
   {const rp=document.getElementById('replace');if(rp)rp.onclick=()=>{OB=null;onboard('level')}}
   document.getElementById('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bkStr());toast('Backup copied. Paste it into the other app under Backup › Restore')}catch(e){const b=document.getElementById('bkbox');b.hidden=false;const ta=document.getElementById('bktxt');ta.value=bkStr();ta.select();toast('Select all and copy the text in the box')}};
@@ -1166,8 +1187,15 @@ function home(){
   document.getElementById('bkrest').onclick=()=>{const b=document.getElementById('bkbox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('bktxt').value=''};
   document.getElementById('bkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('bktxt').value=r.result};r.readAsText(f)};
   document.getElementById('bkgo').onclick=()=>{try{const o=JSON.parse(document.getElementById('bktxt').value.trim());const st=o.S||o;if(!st||!st.cards)throw 0;S=merge(st);S.updated=Date.now();save();toast(`Restored: ${Object.keys(S.cards).length} cards, level ${S.lvl}`);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;show()}catch(e){toast('That does not look like a Daily Cantonese backup')}};
-  seg('np',v=>S.set.np=+v);seg('order',v=>S.set.order=v);seg('goal',v=>S.set.goal=+v);seg('simp',v=>S.set.simp=v==='1');seg('audio',v=>S.set.audio=v==='1');
+  seg('np',v=>S.set.np=+v);seg('goal',v=>S.set.goal=+v);seg('simp',v=>S.set.simp=v==='1');seg('audio',v=>S.set.audio=v==='1');
+  seg('jph',v=>S.set.jph=+v);seg('rate',v=>S.set.rate=+v);seg('btm',v=>S.set.btimer=+v);seg('look',v=>S.set.look=v);
+  const dt=document.getElementById('deltxt'),dy=document.getElementById('delyes');
+  document.getElementById('del').onclick=()=>{document.getElementById('delbox').hidden=false;document.getElementById('del').style.display='none';dt.value='';dy.disabled=true;setTimeout(()=>{try{dt.focus()}catch(e){}},50)};
+  document.getElementById('delno').onclick=()=>{document.getElementById('delbox').hidden=true;document.getElementById('del').style.display=''};
+  dt.oninput=()=>{dy.disabled=dt.value.trim().toLowerCase()!=='delete'};
+  dy.onclick=()=>{if(dt.value.trim().toLowerCase()!=='delete')return;S=merge({cards:{},v:2,mapv:1,ava2:1,por:1,sdv1:1});S.updated=Date.now();dirty=true;save();applyLook();document.body.dataset.skin='';tab='home';OB=null;toast('All progress deleted');onboard('welcome')};
 }
+function applyLook(){document.documentElement.style.colorScheme=S.set.look||'';document.body.dataset.jph=S.set.jph===1?'1':''}
 
 /* ---------- map: districts, routes, strength (map.json; coastline from OpenStreetMap) ---------- */
 let MAP=null;
@@ -2146,6 +2174,7 @@ function bfSpecial(){const fx=BF.R[6];let e={...fx};
   if(fx.phases){const r=BF.hp/BF.max;e=r>.66?{timer:6}:r>.33?{timer:6,shuffle:1}:{timer:6,blink:1,double:2}}
   if(fx.random){const o=[{shuffle:1},{blink:1},{facedown:1},{fog:1},{timer:7}];e={...e,...pick(o)}}
   if(fx.speed)e.timer=Math.max(5,12-BF.n);
+  if(S.set.btimer===0)delete e.timer;
   return e}
 function bfAsk(){if(!BF||BF.dead)return;
   let v;if(BF.requeue.length&&Math.random()<.5)v=BF.requeue.shift();else{v=BF.pool[BF.qi%BF.pool.length];BF.qi++}
