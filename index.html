@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -119,6 +118,14 @@ h2{font-size:18px;margin:22px 0 10px}
 .pu button:disabled{background:var(--line);color:var(--mute)}
 /* collection */
 .stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.awc{font-size:13px;color:var(--mute);font-weight:700}
+.awg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.aw{background:var(--card);border-radius:16px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;filter:grayscale(1);opacity:.6}.aw.got{filter:none;opacity:1;background:linear-gradient(160deg,color-mix(in srgb,var(--gold) 30%,var(--card)),var(--card));box-shadow:0 3px 0 color-mix(in srgb,var(--gold) 45%,transparent)}.aw .ic{font-size:34px;line-height:1.1}.aw b{font-size:13px;line-height:1.2}.aw small{font-size:11px;color:var(--mute);line-height:1.25}.aw em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}.aw .pb{width:80%;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}.aw .pb i{display:block;height:100%;background:var(--accent)}
+.stkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px 10px;padding:4px 2px}
+.stkr{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px 8px;border-radius:20px;color:#2a1d1d;background:linear-gradient(150deg,hsl(var(--h) 90% 88%),hsl(calc(var(--h) + 40) 85% 78%));border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.06);transform:rotate(var(--r));transition:transform .15s}
+.stkr:active{transform:rotate(0) scale(.96)}.stkr.pop{animation:stkpop .45s ease}@keyframes stkpop{40%{transform:rotate(0) scale(1.12)}100%{transform:rotate(var(--r)) scale(1)}}
+.stkr .ico{font-size:34px;line-height:1.15;filter:drop-shadow(0 2px 0 rgba(255,255,255,.9))}.stkr .ico.ch{font-family:var(--zh);font-weight:800;color:hsl(var(--h) 60% 35%);font-size:30px;width:44px;height:44px;border-radius:22px;background:rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center}
+.stkr .zh{font-size:17px;font-weight:700;line-height:1.2}.stkr small{font-size:11px;color:#4a3a3a}.stkr i{position:absolute;top:-8px;right:-6px;background:var(--red);color:#fff;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:8px;transform:rotate(8deg)}
+.stkempty{text-align:center;font-size:44px;padding:16px;background:var(--card);border-radius:16px}.stkempty p{font-size:14px;color:var(--mute);margin:6px 0 0}
 .stk div{background:var(--card);border-radius:12px;padding:8px 4px;text-align:center;border:2px dashed var(--line)}
 .stk .zh{font-size:22px;display:block;line-height:1.2}
 .stk small{font-size:13px;color:var(--mute)}
@@ -319,7 +326,8 @@ let S=JSON.parse(JSON.stringify(DEF));
 let sess=null,voice=null,db=null,docRef=null,dbReady=false,saving=false,dirty=false,tab='home',shopCat='hair',preview=null,curHint=null,sprintTimer=null;
 
 /* ---------- levels ---------- */
-const xpFor=L=>75*L*(L-1);
+const XPT=[0,0,200,700,1300,2200,3300,4600,6200,8000,10000,12000,14500];
+const xpFor=L=>L<XPT.length?XPT[L]:(()=>{const x=110*L*(L-1),t=Math.round(x/1000)*1000;return Math.abs(x-t)<=100?t:Math.round(x/100)*100})();   /* midpoint curve, rounded */
 const totalXP=()=>Object.values(S.days).reduce((a,b)=>a+(+b||0),0);
 const earnedLevel=()=>{let L=1;const x=totalXP();while(xpFor(L+1)<=x)L++;return L};
 const TITLES=[[1,'新手','san1 sau2','newcomer'],[2,'學徒','hok6 tou4','apprentice'],[3,'學生','hok6 saang1','student'],[4,'街坊','gaai1 fong1','neighbour'],[5,'熟客','suk6 haak3','regular'],[6,'熟手','suk6 sau2','old hand'],[8,'老友記','lou5 jau5 gei3','old pal'],[10,'本地人','bun2 dei6 jan4','local'],[12,'高手','gou1 sau2','expert'],[15,'老師','lou5 si1','teacher'],[20,'師傅','si1 fu2','master'],[25,'宗師','zung1 si1','grandmaster']];
@@ -946,7 +954,11 @@ function tilesFor(g){
 }
 
 /* ---------- distractors ---------- */
+/* words you have actually studied (reviewed at least once) */
+function learnedV(){return V.filter(v=>{const c=card(v.n);return c&&((c[2]||0)>=1||c[0]>=1)})}
 function distract(v,field,k=3){
+  /* in revision quizzes, wrong options also come from words you know, so nothing new appears */
+  const LV=sess&&(sess.quiz||sess.rev)?learnedV():null,V=LV&&LV.length>=12?LV:VV();
   /* similar-looking options first: words sharing a character (or a syllable), then same length */
   const chars=new Set([...v.t]),syls=new Set(v.j.split(' ').map(x=>x.replace(/[1-6]$/,'')));
   const len=[...v.t].length,out=[],seen=new Set([v[field]]),bad=new Set([v.t,v.e]);
@@ -1027,8 +1039,8 @@ function applyFreezes(){
 }
 
 /* ---------- shell: tabs ---------- */
-function show(){sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
-const tabsHTML=()=>`<nav class="tabs" aria-label="Sections">${[['home','學','Learn'],['map','圖','Map'],['shop','買','Shop'],['words','字','Words']].map(([id,z,n])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="zh">${z}</span>${n}</button>`).join('')}</nav>`;
+function show(){if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
+const tabsHTML=()=>`<nav class="tabs" aria-label="Sections">${[['home','學','Learn'],['map','圖','Map'],['shop','買','Shop'],['words','獎','Awards']].map(([id,z,n])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="zh">${z}</span>${n}</button>`).join('')}</nav>`;
 function bindTabs(){app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;preview=null;show()})}
 const coinsHTML=()=>`<span class="coins">HK$ <b>${S.coins}</b></span>`;
 
@@ -1074,7 +1086,7 @@ function home(){
     <p class="foot">${V.length} words and ${G.length} grammar patterns from your study folder and grammar books. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
     <h2>Backup</h2>
     <p class="foot" style="text-align:left;margin-top:0">Move your progress to another copy of the app, or keep a safe copy.</p>
-    <div class="row2"><button class="go sec" id="bkcopy">Copy backup</button><button class="go sec" id="bkfile">Save file</button><button class="go sec" id="bkrest">Restore</button></div>
+    <div class="row2"><button class="go sec" id="bkcopy">Copy backup</button>${window.claude?'':'<button class="go sec" id="bkfile">Save file</button>'}<button class="go sec" id="bkrest">Restore</button></div>
     <div id="bkbox" hidden style="margin-top:10px"><textarea id="bktxt" rows="4" style="width:100%;box-sizing:border-box;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px;font:13px monospace" placeholder="Paste a backup here, or choose a backup file"></textarea><div class="row2" style="margin-top:8px"><label class="go sec" style="display:flex;align-items:center;justify-content:center">Choose file<input type="file" id="bkin" accept=".json,application/json,text/plain" hidden></label><button class="go" id="bkgo">Restore this backup</button></div><p class="foot" style="text-align:left">Restoring replaces the progress in this copy of the app.</p></div>
     <div style="height:20px"></div>
   </section></div>${tabsHTML()}`;
@@ -1088,7 +1100,7 @@ function home(){
   const seg=(id,f)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();show()};
   const bkStr=()=>JSON.stringify({app:'daily-cantonese',when:new Date().toISOString(),S});
   document.getElementById('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bkStr());toast('Backup copied. Paste it into the other app under Backup › Restore')}catch(e){const b=document.getElementById('bkbox');b.hidden=false;const ta=document.getElementById('bktxt');ta.value=bkStr();ta.select();toast('Select all and copy the text in the box')}};
-  document.getElementById('bkfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkStr()],{type:'application/json'}));a.download='daily-cantonese-backup-'+dayKey(today())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('Could not save a file here. Use Copy backup instead')}};
+  if(document.getElementById('bkfile'))document.getElementById('bkfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkStr()],{type:'application/json'}));a.download='daily-cantonese-backup-'+dayKey(today())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('Could not save a file here. Use Copy backup instead')}};
   document.getElementById('bkrest').onclick=()=>{const b=document.getElementById('bkbox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('bktxt').value=''};
   document.getElementById('bkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('bktxt').value=r.result};r.readAsText(f)};
   document.getElementById('bkgo').onclick=()=>{try{const o=JSON.parse(document.getElementById('bktxt').value.trim());const st=o.S||o;if(!st||!st.cards)throw 0;S=merge(st);S.updated=Date.now();save();toast(`Restored: ${Object.keys(S.cards).length} cards, level ${S.lvl}`);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;show()}catch(e){toast('That does not look like a Daily Cantonese backup')}};
@@ -1097,6 +1109,7 @@ function home(){
 
 /* ---------- map: districts, routes, strength (map.json; coastline from OpenStreetMap) ---------- */
 let MAP=null;
+const VV=()=>V;
 const DIST=id=>MAP&&MAP.districts.find(d=>d.id===id);
 function MS(){S.map=S.map||{own:{air:1},cur:'air',sel:'air',view:'hk',cr:{}};S.map.own=S.map.own||{air:1};S.map.own.air=1;S.map.cr=S.map.cr||{};return S.map}
 const cred=n=>!!MS().cr[n];
@@ -1200,7 +1213,7 @@ function reviewAll(){
   const gs=open.flatMap(gramOf).filter(x=>S.gram[x.k]&&S.gram[x.k][1]<=tdy).slice(0,2);
   const q=shuf(items).map(n=>({k:'v',n,ex:vocabEx(card(n),byN.get(n))}));gs.forEach(x=>q.splice(Math.floor(q.length/2),0,{k:'g',g:x.k,ex:tilesFor(x)&&Math.random()<.6?'tiles':'mc'}));
   if(!q.length){toast('Learn some words in a district first, then review them here');return}
-  sess=makeSess(q,'review');sess.title='Review all districts';render();
+  sess=makeSess(q,'review');sess.rev=true;sess.title='Review all districts';render();
 }
 function testOut(d){
   const w=shuf(coreW(d)).slice(0,15);if(w.length<5){toast('Not enough words here to test yet');return}
@@ -1213,13 +1226,13 @@ function tqQ(it){
   mcBind(opts,ans,ok=>{mark(ok,true,it);feedback(ok,`<span class="zh">${esc(v.t)}</span> · ${esc(v.j)} · ${esc(v.e)}`,v.t,it)});
 }
 function testEnd(){
-  const d=DIST(sess.test),need=Math.ceil(sess.total*0.9),pass=sess.right>=need,tdy=today();
+  const d=DIST(sess.test),need=Math.ceil(sess.total*0.9),pass=sess.right>=need,tdy=today();if(pass)STAT().test=(STAT().test||0)+1;
   if(pass){coreW(d).forEach(n=>{MS().cr[n]=1;const c=card(n);if(!c)S.cards['c'+n]=[3,tdy+4,1,0,tdy];else if(c[0]<3){c[0]=3;c[1]=Math.max(c[1],tdy+4)}});gramOf(d).forEach(x=>{if(!S.gram[x.k]||S.gram[x.k][0]<3)S.gram[x.k]=[3,tdy+4]});if(!isOpen(d.id)){MS().own[d.id]=1}MS().sel=d.id}
   save();const r=sess.right,tot=sess.total;sess=null;
   app.innerHTML=`<div class="stage pad done"><div class="big">${pass?'過':'再'}</div><h1>${r} / ${tot}</h1><p>${pass?`You tested out of ${esc(d.zh)} ${esc(d.en)}. Its words now count as known and will come back in reviews to keep it strong.`:`You need ${need} to test out. Learn it the normal way, or try again any time.`}</p></div><div class="dock pad"><div class="row2"><button class="go" id="home">Back to the map</button></div></div>`;
   document.getElementById('home').onclick=()=>{tab='map';show()};
 }
-function tutorPrep(d){
+function tutorPrep(d){STAT().tutor=(STAT().tutor||0)+1;
   const ws=coreW(d),ct=curT(d)||d.topics[d.topics.length-1],key=ct.core.filter(n=>byN.has(n)).slice(0,12).map(n=>byN.get(n));
   const miss=ws.filter(n=>card(n)&&card(n)[3]>0).sort((a,b)=>card(b)[3]-card(a)[3]).slice(0,8).map(n=>byN.get(n)),gs=gramOf(d).slice(0,4);
   const qs=d.q.concat([[`我想練習講「${ct.zh}」，可唔可以同我傾下？`,'',`I'd like to practise talking about ${ct.en.toLowerCase()}. Can we chat about it?`]]);
@@ -1307,7 +1320,7 @@ function shop(){
   const bb=document.getElementById('buy');
   if(bb)bb.onclick=()=>{
     const a=bb.dataset.a;
-    if(a==='buy'){if(S.coins<sel.p||S.lvl<sel.l)return;S.coins-=sel.p;S.owned[sel.s+':'+sel.id]=1;S.eq[sel.s]=sel.id;toast(`Bought ${sel.zh} (${sel.en})`)}
+    if(a==='buy'){if(S.coins<sel.p||S.lvl<sel.l)return;S.coins-=sel.p;STAT().spent=(STAT().spent||0)+sel.p;S.owned[sel.s+':'+sel.id]=1;S.eq[sel.s]=sel.id;toast(`Bought ${sel.zh} (${sel.en})`)}
     else if(a==='wear')S.eq[sel.s]=sel.id;
     else if(a==='off')S.eq[sel.s]='';
     document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;save();shop();
@@ -1316,18 +1329,71 @@ function shop(){
 }
 
 /* ---------- words (sticker book) ---------- */
+/* ---------- awards: achievements, titles and a sticker for every strong word ---------- */
+/* a picture for each word: whole-word matches first, then characters that carry meaning, then English keywords */
+const STK_W={'貓':'🐾','貓仔':'🐱','狗':'🐶','車':'🚗','巴士':'🚌','的士':'🚕','地鐵':'🚇','火車':'🚆','飛機':'✈️','船':'⛴️','單車':'🚲','電車':'🚋','小巴':'🚐','機場':'🛫','食':'🍜','飲':'🥤','飲茶':'🫖','點心':'🥟','蛋撻':'🥧','奶茶':'🧋','咖啡':'☕','啤酒':'🍺','雪糕':'🍦','蛋糕':'🎂','生日':'🎂','生日快樂':'🎉','新年快樂':'🧧','利是':'🧧','早晨':'🌅','晚安':'🌙','你好':'👋','哈囉':'👋','多謝':'🙏','唔該':'🙏','對唔住':'🙇','我':'🙋','你':'👉','佢':'🧑','我哋':'👫','係':'✅','唔係':'❌','有':'👐','冇':'🙅','好':'👍','乜嘢':'❓','邊度':'📍','呢個':'👇','去':'🚶','嚟':'🏃','行':'🚶','跑':'🏃','游水':'🏊','睇':'👀','聽':'👂','講':'💬','寫':'✍️','讀':'📖','瞓覺':'😴','笑':'😄','喊':'😢','鍾意':'❤️','愛':'💕','錢':'💰','蚊':'💵','銀行':'🏦','醫生':'🩺','醫院':'🏥','學校':'🏫','老師':'👩‍🏫','學生':'🎒','電話':'📱','手機':'📱','電腦':'💻','相機':'📷','影相':'📸','屋企':'🏠','屋':'🏠','房':'🛏️','廁所':'🚻','街市':'🛒','超市':'🛒','買嘢':'🛍️','衫':'👕','褲':'👖','鞋':'👟','帽':'🧢','雨遮':'☂️','落雨':'🌧️','天氣':'⛅','太陽':'☀️','月亮':'🌙','星':'⭐','雪':'❄️','風':'🌬️','海':'🌊','山':'⛰️','花':'🌸','樹':'🌳','公園':'🌳','時間':'⏰','鐘':'🕰️','分鐘':'⏱️','今日':'📅','聽日':'📆','尋日':'🗓️','電影':'🎬','音樂':'🎵','唱歌':'🎤','跳舞':'💃','打波':'⚽','足球':'⚽','籃球':'🏀','遊戲':'🎮','書':'📚','筆':'✏️','紙':'📄','門':'🚪','窗':'🪟','匙':'🔑','鎖匙':'🔑','禮物':'🎁','朋友':'🤝','家人':'👨‍👩‍👧','媽媽':'👩','爸爸':'👨','BB':'👶','老公':'💑','老婆':'💑','結婚':'💒','工作':'💼','返工':'💼','放假':'🏖️','旅行':'🧳','護照':'🛂','酒店':'🏨','餐廳':'🍽️','茶餐廳':'🍳','菠蘿包':'🍞','麵包':'🍞','飯':'🍚','粥':'🥣','麵':'🍜','魚蛋':'🍢','燒賣':'🥟','叉燒':'🍖','雞':'🐔','魚':'🐟','豬':'🐷','牛':'🐮','羊':'🐑','馬':'🐴','龍':'🐉','老虎':'🐯','兔':'🐰','鳥':'🐦','蛇':'🐍','猴子':'🐵','熊貓':'🐼','水果':'🍎','蘋果':'🍎','橙':'🍊','香蕉':'🍌','西瓜':'🍉','菜':'🥬','番茄':'🍅','蛋':'🥚','水':'💧','火':'🔥','冷':'🥶','熱':'🥵','凍':'🧊','開心':'😊','唔開心':'😞','嬲':'😠','驚':'😱','攰':'🥱','病':'🤒','痛':'🤕','藥':'💊','數字':'🔢','一':'1️⃣','二':'2️⃣','三':'3️⃣','十':'🔟','百':'💯','中國':'🇨🇳','香港':'🏙️','英國':'🇬🇧','美國':'🇺🇸','日本':'🇯🇵','颱風':'🌀','打風':'🌀','麻雀':'🀄','中秋':'🥮','月餅':'🥮','端午':'🐲','聖誕':'🎄','燈籠':'🏮','煙花':'🎆'};
+const STK_C={'名':'📛','叫':'📣','啱':'✔️','得':'👌','明':'💡','跟':'👣','再':'🔁','單':'🧾','客':'🙇','地':'🌍','澳':'🦘','住':'🏠','英':'🇬🇧','文':'📝','喺':'📍','都':'➕','同':'🤝','櫈':'🪑','枱':'🪑','板':'📋','齊':'👥','嗰':'👉','識':'🧠','想':'💭','要':'🎯','試':'🧪','等':'⏳','返':'↩️','出':'🚪','入':'➡️','送':'🎁','借':'🤲','找':'💵','洗':'🧼','煮':'🍳','切':'🔪','計':'🧮','數':'🔢','號':'🔢','幾':'❔','邊':'❔','點':'❔','誰':'❔','咩':'❔','嘅':'🔗','咗':'✔️','緊':'⏳','過':'🔙','完':'🏁','始':'🚩','真':'💯','假':'🎭','對':'✅','錯':'❌','難':'🧗','易':'🍰','平':'🏷️','貴':'💎','近':'📍','遠':'🔭','早':'🌅','晏':'🌇','晚':'🌙','夜':'🌃','週':'🗓️','星期':'🗓️','會':'🗣️','知':'💡','覺':'💭','記':'📝','忘':'🌫️','乾':'🏜️','濕':'💦','淨':'✨','污':'🧽','色':'🎨','紅':'🔴','藍':'🔵','綠':'🟢','黃':'🟡','白':'⚪','黑':'⚫','名':'📛','貓':'🐾','狗':'🐶','車':'🚗','船':'⛴️','機':'✈️','食':'🍜','飲':'🥤','茶':'🍵','酒':'🍷','飯':'🍚','麵':'🍜','餅':'🍪','糖':'🍬','果':'🍎','菜':'🥬','肉':'🍖','雞':'🐔','鴨':'🦆','魚':'🐟','豬':'🐷','牛':'🐮','羊':'🐑','馬':'🐴','鳥':'🐦','龍':'🐉','蟲':'🐛','花':'🌸','草':'🌿','樹':'🌳','木':'🪵','山':'⛰️','水':'💧','海':'🌊','河':'🏞️','火':'🔥','雨':'🌧️','雪':'❄️','風':'🌬️','雲':'☁️','日':'☀️','月':'🌙','星':'⭐','天':'🌤️','時':'⏰','鐘':'🕰️','年':'📅','錢':'💰','銀':'🪙','金':'🥇','書':'📚','讀':'📖','寫':'✍️','筆':'✏️','字':'🔤','話':'💬','講':'💬','問':'❓','答':'💡','聽':'👂','睇':'👀','見':'👁️','手':'✋','腳':'🦶','頭':'🙂','眼':'👁️','口':'👄','心':'❤️','愛':'💕','笑':'😄','哭':'😢','喊':'😢','病':'🤒','醫':'🩺','藥':'💊','屋':'🏠','家':'🏡','房':'🛏️','門':'🚪','街':'🛣️','路':'🛣️','橋':'🌉','樓':'🏢','店':'🏪','舖':'🏪','買':'🛍️','賣':'🏷️','衫':'👕','褲':'👖','鞋':'👟','帽':'🧢','電':'⚡','燈':'💡','網':'🌐','歌':'🎵','樂':'🎶','畫':'🎨','相':'📷','戲':'🎭','波':'⚽','玩':'🎲','學':'🎓','教':'👩‍🏫','工':'🔧','做':'🛠️','行':'🚶','走':'🏃','跑':'🏃','飛':'🕊️','坐':'🪑','瞓':'😴','起':'⏫','落':'⏬','上':'⬆️','下':'⬇️','左':'⬅️','右':'➡️','前':'⏩','後':'⏪','大':'🐘','細':'🐜','長':'📏','冷':'🥶','凍':'🧊','熱':'🥵','暖':'🌞','開':'🔓','關':'🔒','新':'✨','舊':'📜','快':'⚡','慢':'🐢','高':'🗼','美':'💐','靚':'💅','好':'👍','唔':'🙅','冇':'🙅','有':'👐','多':'➕','少':'➖','禮':'🎁','節':'🎊','婚':'💒','仔':'👦','女':'👧','人':'🧑','媽':'👩','爸':'👨','朋':'🤝','友':'🤝','國':'🌏','港':'🏙️','城':'🏙️','島':'🏝️','園':'🌳','站':'🚉','巴':'🚌','的':'🚕','鐵':'🚇','票':'🎫','包':'🎒','匙':'🔑','紙':'📄','信':'✉️','郵':'📮','警':'👮','消':'🚒','運':'🏅','動':'🤸','游':'🏊','跳':'🤾','唱':'🎤','舞':'💃','喜':'😊','怒':'😠','驚':'😱','怕':'😨','攰':'🥱','嬲':'😠','靜':'🤫','嘈':'📢'};
+const STK_E=[['cat','🐾'],['dog','🐶'],['car','🚗'],['bus','🚌'],['taxi','🚕'],['train','🚆'],['plane','✈️'],['boat','⛴️'],['ferry','⛴️'],['bike','🚲'],['eat','🍜'],['food','🍱'],['drink','🥤'],['tea','🍵'],['coffee','☕'],['rice','🍚'],['noodle','🍜'],['bread','🍞'],['fruit','🍎'],['vegetable','🥬'],['meat','🍖'],['chicken','🐔'],['fish','🐟'],['egg','🥚'],['water','💧'],['money','💰'],['dollar','💵'],['buy','🛍️'],['sell','🏷️'],['shop','🏪'],['market','🛒'],['go','🚶'],['come','🏃'],['walk','🚶'],['run','🏃'],['swim','🏊'],['sleep','😴'],['tired','🥱'],['happy','😊'],['sad','😢'],['angry','😠'],['afraid','😨'],['scared','😱'],['love','❤️'],['like','👍'],['good','👍'],['bad','👎'],['yes','✅'],['no','❌'],['not','🙅'],['what','❓'],['where','📍'],['when','🕰️'],['who','🧑'],['why','🤔'],['how','🤔'],['time','⏰'],['minute','⏱️'],['hour','🕐'],['day','📅'],['week','🗓️'],['month','📆'],['year','🎆'],['morning','🌅'],['night','🌙'],['evening','🌆'],['today','📅'],['tomorrow','📆'],['yesterday','🗓️'],['weather','⛅'],['rain','🌧️'],['sun','☀️'],['wind','🌬️'],['snow','❄️'],['hot','🥵'],['cold','🥶'],['home','🏠'],['house','🏠'],['room','🛏️'],['door','🚪'],['school','🏫'],['study','📖'],['learn','🎓'],['teach','👩‍🏫'],['teacher','👩‍🏫'],['student','🎒'],['book','📚'],['read','📖'],['write','✍️'],['speak','💬'],['say','💬'],['talk','💬'],['ask','❓'],['answer','💡'],['listen','👂'],['hear','👂'],['look','👀'],['see','👀'],['watch','👀'],['phone','📱'],['computer','💻'],['photo','📷'],['camera','📷'],['music','🎵'],['song','🎵'],['sing','🎤'],['dance','💃'],['play','🎲'],['game','🎮'],['ball','⚽'],['sport','🏅'],['doctor','🩺'],['hospital','🏥'],['sick','🤒'],['ill','🤒'],['medicine','💊'],['pain','🤕'],['friend','🤝'],['family','👨‍👩‍👧'],['mother','👩'],['father','👨'],['child','🧒'],['baby','👶'],['work','💼'],['job','💼'],['office','🏢'],['holiday','🏖️'],['travel','🧳'],['hotel','🏨'],['restaurant','🍽️'],['clothes','👕'],['shirt','👕'],['shoe','👟'],['hat','🧢'],['umbrella','☂️'],['gift','🎁'],['birthday','🎂'],['party','🎉'],['flower','🌸'],['tree','🌳'],['mountain','⛰️'],['sea','🌊'],['beach','🏖️'],['city','🏙️'],['street','🛣️'],['road','🛣️'],['number','🔢'],['big','🐘'],['small','🐜'],['fast','⚡'],['slow','🐢'],['new','✨'],['old','📜'],['beautiful','💐'],['pretty','💅'],['thank','🙏'],['please','🙏'],['sorry','🙇'],['hello','👋'],['bye','👋'],['open','🔓'],['close','🔒'],['give','🎁'],['take','✋'],['bring','👜'],['want','💭'],['think','🤔'],['know','💡'],['remember','🧠'],['forget','🌫️'],['wait','⏳'],['help','🆘'],['police','👮'],['fire','🔥'],['light','💡'],['electric','⚡'],['letter','✉️'],['ticket','🎫'],['key','🔑'],['card','💳'],['bag','🎒'],['map','🗺️'],['here','📍'],['there','👉'],['this','👇'],['that','👉'],['I','🙋'],['you','👉'],['we','👫'],['he','🧑'],['she','🧑']];
+function stickerFor(v){
+  if(STK_W[v.t])return STK_W[v.t];
+  for(const ch of v.t)if(STK_C[ch])return STK_C[ch];
+  const words=(v.e||'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).filter(Boolean);
+  for(const [k,e] of STK_E){const kk=k.toLowerCase();if(words.includes(kk)||words.includes(kk+'s'))return e}
+  return null}
+const hueOf=s=>{let h=0;for(const c of s)h=(h*31+c.codePointAt(0))%360;return h};
+function stickerHTML(v,isNew){const e=stickerFor(v),h=hueOf(v.t),tilt=((hueOf(v.j||v.t)%9)-4);
+  return `<button class="stkr" data-n="${v.n}" style="--h:${h};--r:${tilt}deg"><span class="ico${e?'':' ch'}">${e||esc([...v.t][0])}</span><span class="zh">${esc(v.t)}</span><small>${esc(v.j)}</small>${isNew?'<i>NEW</i>':''}</button>`}
+/* achievements */
+function bestStreak(){const ks=Object.keys(S.days).map(Number).filter(k=>S.days[k]>0||S.frozen[k]).sort((a,b)=>a-b);let best=0,run=0,prev=null;
+  Object.keys(S.frozen||{}).forEach(k=>ks.push(+k));const set=[...new Set(ks)].sort((a,b)=>a-b);
+  set.forEach(k=>{run=prev!==null&&k===prev+1?run+1:1;best=Math.max(best,run);prev=k});return Math.max(best,streak())}
+const STAT=()=>{S.st=S.st||{};return S.st};
+const DIST_BADGE={air:['✈️','Touchdown'],cen:['🏦','Big shot'],shw:['🐟','Dried seafood street'],lkf:['🍸','Party animal'],adm:['🏛️','Paperwork pro'],pk:['🚞','Peak Tram rider'],wc:['🩺','Clean bill of health'],cwb:['🛍️','Shopaholic'],hv:['🏇','Lucky punter'],np:['🚋','Ding ding through the market'],qb:['🏢','Office hero'],abd:['🛶','Sampan sailor'],sty:['🏖️','Beach day'],tst:['⭐','Avenue of Stars'],mk:['🐠','Goldfish Street'],ssp:['🧵','Fabric market'],kc:['🧱','Walled City'],kt:['🏭','Factory to tech'],st:['🛕','Ten Thousand Buddhas'],tp:['🌳','Wishing Tree'],tw:['🔧','Handyman'],tmn:['🐶','Family favourite'],yl:['🥘','Poon choi feast'],sk:['⛵','Seafarer'],ss:['💊','Pharmacy run'],lan:['🙏','Big Buddha'],cc:['🥯','Bun scrambler'],sz:['🚄','Across the border']};
+/* [id, group, icon, name, how, value, goal, reward HK$] */
+function awardsList(strong){
+  const st=STAT(),learned=Object.keys(S.cards).length,bs=bestStreak(),open=MAP?MAP.districts.filter(d=>isOpen(d.id)).length:1,reads=Object.keys(S.storyRead||{}).length,items=Object.keys(S.owned||{}).length,fc=S.fcount||0;
+  const idi=Object.values(S.idi||{}).filter(c=>c&&((c[2]||0)>=1||c[0]>=1)).length,gs=Object.values(S.gram||{}).filter(c=>c&&c[0]>=5).length;
+  const themes=1+Object.keys(S.owned||{}).filter(k=>k.startsWith('theme:')&&k!=='theme:classic').length,e=S.eq||{},dressed=e.hat&&e.top&&e.acc&&e.ear?1:0;
+  const L=[
+   ['first','m','🌱','First word','Learn your first word',learned,1,20],
+   ['s10','m','🏅','Sticker starter','10 strong words',strong,10,30],['s50','m','🥉','Bronze collector','50 strong words',strong,50,60],['s100','m','🥈','Silver collector','100 strong words',strong,100,100],['s500','m','🥇','Gold collector','500 strong words',strong,500,250],['s1000','m','🏆','Word master','1,000 strong words',strong,1000,400],
+   ['lv5','m','⭐','Rising star','Reach level 5',S.lvl,5,100],['lv10','m','🌟','Shining star','Reach level 10',S.lvl,10,250],
+   ['d5','m','🗺️','Explorer','Open 5 districts',open,5,60],['d15','m','🚇','Commuter','Open 15 districts',open,15,150],['d28','m','🏙️','Local','Open all 28 districts',open,28,300],
+   ['k3','h','🔥','On fire','A 3-day streak',bs,3,30],['k7','h','🗓️','One week','A 7-day streak',bs,7,60],['k30','h','🌕','A month of practice','A 30-day streak',bs,30,200],['k100','h','💯','Hundred days','A 100-day streak',bs,100,500],
+   ['early','h','🌅','Early bird','Study before 7am',st.early||0,1,30],['night','h','🦉','Night owl','Study after 11pm',st.night||0,1,30],['back','h','🔄','Comeback','Come back after 7+ days away',st.back||0,1,40],['tutor','h','🧑‍🏫','Tutor ready','Use tutor prep',st.tutor||0,1,30],
+   ['flaw','k','✨','Flawless','A lesson with no mistakes',st.flaw||0,1,40],['pq','k','🎯','Perfect quiz','10/10 on a level-up quiz',st.pq||0,1,80],['c20','k','⚡','Combo king','20 right in a row',st.combo||0,20,60],
+   ['tone','k','🎵','Tone master','100 tone questions right',st.tone||0,100,80],['ear','k','👂','Good ear','100 listening questions right',st.listen||0,100,80],['typ','k','⌨️','Typist','100 words typed in Jyutping',st.type||0,100,80],
+   ['i10','k','🀄','Idiom fan','Learn 10 idioms',idi,10,50],['i100','k','🐉','Idiom master','Learn 100 idioms',idi,100,250],['g20','k','📐','Grammar nerd','20 strong grammar patterns',gs,20,120],
+   ['f100','k','🃏','Card shark','100 flashcard reviews',fc,100,60],['f1000','k','🎴','Deck master','1,000 flashcard reviews',fc,1000,250],['test','k','🚀','Test pilot','Pass a district test-out',st.test||0,1,60],
+   ['r1','k','📖','Bookworm','Read a story',reads,1,30],['r10','k','📚','Library card','Read 10 stories',reads,10,120],
+   ['shop10','y','🛍️','Shopper','Own 10 shop items',items,10,60],['th10','y','🎨','Theme collector','Own 10 themes',themes,10,100],['fest','y','🏮','In the spirit','Use a festival theme in season',st.fest||0,1,50],['dress','y','👗','Dressed to impress','Wear a hat, top, accessory and earrings',dressed,1,40],['spend','y','💰','Big spender','Spend HK$2,000 in the shop',st.spent||0,2000,100]];
+  if(MAP)MAP.districts.forEach(d=>{const b=DIST_BADGE[d.id]||['📍',d.en];const tp=d.topics||[];const done=isOpen(d.id)?tp.filter(tDone).length:0;L.push(['dist-'+d.id,'d',b[0],b[1],`${d.zh} ${d.en}: finish every topic`,done,Math.max(1,tp.length),50])});
+  return L}
+const AWG={m:'Milestones',d:'Districts',k:'Skills',h:'Habits',y:'Style'};
+/* give the reward the first time each achievement is earned */
+function checkAwards(){if(!V||!V.length)return;S.awd=S.awd||{};const first=!S.awdInit;
+  const strong=V.filter(v=>card(v.n)&&card(v.n)[0]>=5).length,L=awardsList(strong),nw=[];
+  L.forEach(a=>{if(a[5]>=a[6]&&!S.awd[a[0]]){S.awd[a[0]]=today();S.coins+=a[7];nw.push(a)}});
+  S.awdInit=1;if(nw.length){save();
+    if(nw.length===1)setTimeout(()=>toast(`${nw[0][2]} Achievement: ${nw[0][3]} · +HK$${nw[0][7]}`),400);
+    else setTimeout(()=>toast(`${nw.length} achievements earned · +HK$${nw.reduce((a,b)=>a+b[7],0)}`),400)}}
+
 function words(){
   const strong=V.filter(v=>card(v.n)&&card(v.n)[0]>=5).sort((a,b)=>card(b.n)[1]-card(a.n)[1]);
-  const L=S.lvl;
-  app.innerHTML=`<div class="scrollv"><section class="shead pad"><h1>Sticker book</h1><p style="margin:6px 0 0">${strong.length} of ${V.length} words strong. A word becomes a sticker once you have got it right over several weeks.</p></section>
+  checkAwards();const L=S.lvl,aw=awardsList(strong.length),got=aw.filter(a=>a[5]>=a[6]).length,seenS=new Set(S.stkSeen||[]),firstVisit=!S.stkSeen;
+  app.innerHTML=`<div class="scrollv"><section class="shead pad"><h1><span class="zh">獎</span> Awards</h1><p style="margin:6px 0 0">${got} of ${aw.length} achievements · ${strong.length} sticker${strong.length===1?'':'s'}</p></section>
   <section class="pad">
+    ${Object.entries(AWG).map(([g,gn])=>{const list=aw.filter(a=>a[1]===g);return `<h2>${gn} <small class="awc">${list.filter(a=>a[5]>=a[6]).length} / ${list.length}</small></h2><div class="awg">${list.map(([id,gg,ic,n,d,v,goal,rw])=>{const ok=v>=goal;return `<div class="aw${ok?' got':''}"><span class="ic">${ic}</span><b>${n}</b><small>${d}</small>${ok?'<em>Earned</em>':`<span class="pb"><i style="width:${Math.min(100,v/goal*100)}%"></i></span><em>${Math.min(v,goal)} / ${goal} · HK$${rw}</em>`}</div>`}).join('')}</div>`}).join('')}
+    <h2>Stickers</h2>
+    <p class="foot" style="text-align:left;margin-top:0">A word becomes a sticker once you remember it over a week or more. Tap a sticker to hear it.</p>
+    ${strong.length?`<div class="stkg">${strong.slice(0,400).map(v=>stickerHTML(v,!firstVisit&&!seenS.has(v.n))).join('')}</div>${strong.length>400?`<p class="foot">Showing the 400 most recent of ${strong.length}.</p>`:''}`:'<div class="stkempty">🌟<p>No stickers yet. Words you keep getting right in your reviews land here, each with its own picture.</p></div>'}
     <h2>Your titles</h2>
     <div class="path">${TITLES.map(([l,z,j,e])=>`<div><span class="zh ${L>=l?'got':''}">${z}</span><span><b>Level ${l}</b> · ${j}<br><small>${e}${L>=l?' · earned':''}</small></span></div>`).join('')}</div>
-    <h2>Stickers</h2>
-    ${strong.length?`<div class="stk">${strong.slice(0,300).map(v=>`<div><span class="zh">${esc(v.t)}</span><small>${esc(v.j)}</small></div>`).join('')}</div>${strong.length>300?`<p class="foot">Showing the 300 most recent of ${strong.length}.</p>`:''}`:'<p class="foot">No stickers yet. Words you keep getting right in reviews land here.</p>'}
     <div style="height:24px"></div>
   </section></div>${tabsHTML()}`;
   bindTabs();
+  app.querySelectorAll('.stkr').forEach(b=>b.onclick=()=>{const v=byN.get(+b.dataset.n);if(!v)return;toast(`${v.t} · ${v.j} · ${v.e}`);if(canSpeak())speak(v.t);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
+  S.stkSeen=strong.map(v=>v.n);save();
 }
 
 /* ---------- lesson shell ---------- */
@@ -1398,15 +1464,18 @@ function gradeV(it,v,ok,ex){
     if(ok&&!sess.quiz&&!sess.test)it.rate={o:'cards',k:key,base};
     S.cards[key]=c;
   }
+  if(ok){const s2=STAT();if(ex==='tone')s2.tone=(s2.tone||0)+1;else if(ex==='listen')s2.listen=(s2.listen||0)+1;else if(ex==='type')s2.type=(s2.type||0)+1}
   if(!ok){sess.miss.push(v.n);if(!it.retry&&!sess.quiz){sess.q.push({k:it.k==='type'?'type':'v',n:v.n,ex:vocabEx(c,v,ex),retry:ex});sess.total++}}
   mark(ok,!it.retry,it);
 }
 function mark(ok,first,it){
   if(ok){sess.combo++;sess.bestCombo=Math.max(sess.bestCombo,sess.combo);sess.right++;
-    const mult=sess.combo>=5?2:1;let x=first?10:5;if(it&&it.hinted)x=Math.ceil(x/2);x*=mult;
+    const mult=sess.combo>=10?1.5:sess.combo>=5?1.25:1;let x=first?10:5;if(it&&it.hinted)x=Math.ceil(x/2);x=Math.round(x*mult);
     sess.xp+=x;const k=dayKey(today());S.days[k]=(S.days[k]||0)+x;
     const c=mult>1?2:1;sess.coins+=c;S.coins+=c;
-    if(sess.combo===5)setTimeout(()=>toast('5 in a row: double XP and coins until you miss'),50);
+    {const s2=STAT();if(sess.combo>(s2.combo||0))s2.combo=sess.combo}
+    if(sess.combo===10)setTimeout(()=>toast('10 in a row: +50% XP until you miss'),50);
+    if(sess.combo===5)setTimeout(()=>toast('5 in a row: +25% XP and double coins until you miss'),50);
   } else sess.combo=0;
   if(first)sess.first++;save();
 }
@@ -1473,8 +1542,9 @@ function gtiles(it){
 
 /* ---------- practice modes ---------- */
 function practiceWords(n){
-  const seen=V.filter(v=>card(v.n)&&card(v.n)[0]>=1);
-  return shuf(seen.length>=n?seen:seen.concat(newList().slice(0,n*3))).slice(0,n);
+  /* practice modes revise words you have studied; due ones first */
+  const t=today(),seen=learnedV(),due=shuf(seen.filter(v=>card(v.n)[1]<=t)),rest=shuf(seen.filter(v=>card(v.n)[1]>t));
+  return due.concat(rest).slice(0,n);
 }
 
 /* ---------- idioms (Generated/idioms-inventory.md: EDB supplementary lists I and II) ---------- */
@@ -1534,11 +1604,12 @@ function startMode(id){
   if(id==='idiom')return idiomStart();
   if(id==='listen'&&!voice){toast('Listening needs a Cantonese voice on this device (Settings, Accessibility, Spoken Content, Voices, Chinese (Hong Kong))');return}
   let q;
+  if((id==='listen'||id==='type')&&learnedV().length<3){toast('Learn a few words in a lesson first. Practice modes only revise words you know');return}
   if(id==='listen')q=practiceWords(10).map(v=>({k:'v',n:v.n,ex:'listen'}));
   else if(id==='corr')q=shuf(CORR.map((_,i)=>i)).slice(0,10).map(i=>({k:'corr',c:i}));
   else if(id==='type')q=practiceWords(10).map(v=>({k:'type',n:v.n}));
   else if(id==='read')q=shuf(readPool().map((_,i)=>i)).slice(0,10).map(i=>({k:'read',r:i}));
-  sess=makeSess(q,id);render();
+  sess=makeSess(q,id);if(id==='listen'||id==='type')sess.rev=true;render();
 }
 function corrQ(it){
   const [ok,bad,j,e,why]=CORR[it.c],opts=shuf([ok,bad]);
@@ -1696,7 +1767,7 @@ function flashRate(r){
   let base=c0?c0.slice():null;if(base&&!(x.isNew&&!x.rated))base[2]=(base[2]||0)+1;
   const c=(x.isNew&&!x.rated)?Object.assign(srsRate(null,r,t),{2:1}):srsRate(base,r,t);flashSet(x,c);
   if(x.k==='v'&&MAP&&r>1)MS().cr[x.n]=1;
-  sess.counts[r-1]++;
+  sess.counts[r-1]++;S.fcount=(S.fcount||0)+1;
   const hh=sess.hist[sess.hist.length-1];hh.ins=-1;
   if(r===1){const pos=Math.min(sess.q.length,sess.i+4);sess.q.splice(pos,0,{...x,again:1,rated:1});hh.ins=pos}
   const xp=r===1?2:r===2?4:6,k=dayKey(t);sess.xp+=xp;S.days[k]=(S.days[k]||0)+xp;
@@ -1709,7 +1780,7 @@ function flashUndo(){const h=sess.hist.pop();if(!h)return;
   if(h.ins>=0)sess.q.splice(h.ins,1);
   sess.i=h.i;
   sess.counts=h.counts;sess.xp=h.xp;sess.coins=h.coins;S.days[dayKey(today())]=h.days;S.coins=h.S_coins;save();flashCard()}
-function flashEnd(quit){
+function flashEnd(quit){{const h=new Date().getHours();if(sess.counts&&sess.counts.some(Boolean)){if(h<7)STAT().early=1;if(h>=23)STAT().night=1}}
   const n=sess.counts.reduce((a,b)=>a+b,0);
   if(!n){show();return}
   sess={mode:'cards-done',q:[],i:0,counts:sess.counts,xp:sess.xp,coins:sess.coins};
@@ -1748,15 +1819,17 @@ function sprintEnd(){
 
 /* ---------- level-up quiz ---------- */
 function startQuiz(){
-  const seen=V.filter(v=>card(v.n)&&card(v.n)[0]>=1).sort((a,b)=>(card(b.n)[4]||0)-(card(a.n)[4]||0));
-  const recent=seen.slice(0,40),pool=shuf(recent.length>=10?recent:seen.concat(V.slice(-50))).slice(0,10);
+  /* only words you have already studied: the most recent 40, so the quiz checks what this level taught */
+  const seen=learnedV().sort((a,b)=>(card(b.n)[4]||0)-(card(a.n)[4]||0));
+  if(seen.length<5){toast('Study a few more words first: the level-up quiz only uses words you have learned');return}
+  const recent=seen.slice(0,40),pool=shuf(recent.length>=10?recent:seen).slice(0,10);
   sess=makeSess(pool.map(v=>({k:'v',n:v.n,ex:pick(['c2e','e2c','tone','e2j'])})),'quiz');sess.quiz=true;render();
 }
 function quizEnd(){
-  const pass=sess.right>=8,r=sess.right;
+  const need=Math.ceil(sess.q.length*0.8),pass=sess.right>=need,r=sess.right;if(r===sess.q.length&&r>=10)STAT().pq=(STAT().pq||0)+1;
   if(pass)return levelUp(r);
   save();
-  app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>${r} / 10</h1><p>You need 8 to level up. The words you missed will come back in your reviews, and you can retake the quiz any time.</p></div><div class="dock pad"><div class="row2"><button class="go sec" id="again">Retake now</button><button class="go" id="home">Done</button></div></div>`;
+  app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>${r} / ${sess.q.length}</h1><p>You need ${need} to level up. The words you missed will come back in your reviews, and you can retake the quiz any time.</p></div><div class="dock pad"><div class="row2"><button class="go sec" id="again">Retake now</button><button class="go" id="home">Done</button></div></div>`;
   sess=null;document.getElementById('again').onclick=startQuiz;document.getElementById('home').onclick=show;
 }
 function levelUp(r){
@@ -1774,7 +1847,7 @@ function levelUp(r){
 
 /* ---------- summary ---------- */
 function summary(){
-  let bonus=0;
+  let bonus=0;{const s2=STAT(),h=new Date().getHours();if(sess.total>=5&&!sess.miss.length&&sess.mode!=='story')s2.flaw=(s2.flaw||0)+1;if(h<7)s2.early=1;if(h>=23)s2.night=1}
   if(sess.mode==='story'){const st=ST.find(s=>s.id===sess.story);if(st&&storyDone(st)){sess.xp+=20;sess.coins+=10}}const t=today(),k=dayKey(t);
   if(sess.total>=5){bonus+=10}
   const st=streak();let sb=0,gift=null;
@@ -1804,7 +1877,7 @@ addEventListener('keydown',e=>{
 /* ---------- boot ---------- */
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
 async function start(hd){
-  loadLocal();
+  loadLocal();try{const td=today(),ks=Object.keys(S.days).map(Number).filter(k=>k<td&&S.days[k]>0);if(ks.length&&!S.days[td]&&td-Math.max(...ks)>=7)STAT().back=1}catch(e){}
   try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
   catch(e){document.getElementById('loadmsg').textContent='Could not load the word list. Reload to try again.';return}
   V.forEach(v=>{byN.set(v.n,v);dict.add(v.t)});G.forEach(g=>g.k=hash(g.p));
