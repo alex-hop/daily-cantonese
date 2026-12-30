@@ -1293,23 +1293,26 @@ function mapMarks(){
   const off=id=>{const d=DIST(id);if(det&&d.reg!=='out'){const V=MAP.views.find(v=>v.id===d.reg);if(V&&V.nodes[id])return V.nodes[id]}return H.nodes[id]||[0,-13,'middle']};
   const ids=MAP.districts.filter(d=>det||!MAP.views.some(v=>v.id===d.reg)).map(d=>d.id);
   /* labels: place the most important first, drop the English line if it would collide, and drop the whole label if even the Chinese would */
+  const vx0=MZ.x-H.W/z/2;   /* far-away places (Macau) sit pinned to the left edge of the view */
+  const P0=d=>{const q=proj(H,d.lon,d.lat);if(d.reg==='far')q[0]=Math.max(q[0],vx0+20*u);return q};
   const rank=id=>(id===m.sel?0:id===m.cur?1:isOpen(id)?2:reqOk(DIST(id))?3:4);
   const order=ids.slice().sort((a,b)=>rank(a)-rank(b)),boxes=[],lab={};
   const bx=(x,y,w,h,anc)=>{const l=anc==='start'?x:anc==='middle'?x-w/2:x-w;return [l,y,l+w,y+h]};
   const hit=(r,me)=>boxes.some(q=>q[4]!==me&&r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]);
-  for(const id of ids){const d=DIST(id),[x,y]=proj(H,d.lon,d.lat);boxes.push([x*z-6,y*z-6,x*z+6,y*z+6,id])}
-  for(const id of order){const d=DIST(id),[x,y]=proj(H,d.lon,d.lat),[dx,dy,anc]=off(id),X=x*z+dx,Y=y*z+dy,op=isOpen(id);
+  for(const id of ids){const d=DIST(id),[x,y]=P0(d);boxes.push([x*z-6,y*z-6,x*z+6,y*z+6,id])}
+  for(const id of order){const d=DIST(id),[x,y]=P0(d),[dx,dy,anc]=off(id),X=x*z+dx,Y=y*z+dy,op=isOpen(id);
     const zw=d.zh.length*11.5,ew=d.en.length*4.9,zb=bx(X,Y-10,zw,12,anc),eb=bx(X,Y+2.5,ew,9.5,anc),pb=op?bx(X,Y+13,44,5,anc):null;
     const imp=rank(id)<=1;
     if(imp||!hit(zb,id)){boxes.push(zb);const en=imp||(!hit(eb,id)&&!(pb&&hit(pb,id)));if(en){boxes.push(eb);if(pb)boxes.push(pb)}lab[id]=en?2:1}else lab[id]=0}
   for(const id of ids){
-    const d=DIST(id),[x,y]=proj(H,d.lon,d.lat),[dx,dy,anc]=off(id),op=isOpen(id),cur=m.sel===id,here=m.cur===id,lx=x+dx*u,ly=y+dy*u,L=lab[id];
+    const d=DIST(id),[x,y]=P0(d),[dx,dy,anc]=off(id),op=isOpen(id),cur=m.sel===id,here=m.cur===id,lx=x+dx*u,ly=y+dy*u,L=lab[id];
     s+=`<g class="mk" data-d="${id}" role="button" tabindex="0" aria-label="${esc(d.en)} ${op?'open':'locked'}${here?', studying now':''}">`;
     if(!op&&reqOk(d)&&L){const tx='HK$'+d.route.fare,ww=tx.length*5.6+14,fy=y+(dy<0?17:-17)*u;s+=`<rect x="${f(x-ww/2*u)}" y="${f(fy-8.5*u)}" width="${f(ww*u)}" height="${f(17*u)}" rx="${f(8.5*u)}" fill="#ffc23d" stroke="#fff" stroke-width="${f(1.5*u)}"/><text x="${f(x)}" y="${f(fy+3.3*u)}" text-anchor="middle" font-size="${f(9.5*u)}" font-weight="800" fill="#221500">${tx}</text>`}
     if(cur)s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(14*u)}" fill="#d4202c" opacity=".2"/>`;
     if(here)s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(11.5*u)}" fill="none" stroke="#ffc23d" stroke-width="${f(3*u)}"/>`;
-        if(d.reg==='far')s+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(10*u)}" fill="${op?'#d4202c':'#fff'}" stroke="${op?'#fff':reqOk(d)?'#b07a00':'#80868b'}" stroke-width="${f(2.2*u)}"/><text x="${f(x)}" y="${f(y+4*u)}" text-anchor="middle" font-size="${f(11*u)}" font-weight="900" fill="${op?'#fff':'#3c4043'}">${esc(d.zh[0])}</text>`;
-    else s+=op?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(7.5*u)}" fill="#d4202c" stroke="#fff" stroke-width="${f(2.5*u)}"/>`:`<circle cx="${f(x)}" cy="${f(y)}" r="${f(5.5*u)}" fill="#fff" stroke="${reqOk(d)?'#b07a00':'#80868b'}" stroke-width="${f(2*u)}"/>`;
+        if(d.reg==='far'){const px=vx0,w=40*u,hh=18*u,yy=y-hh/2;   /* an edge tab: this place is off the map, that way */
+      s+=`<rect x="${f(px-8*u)}" y="${f(yy)}" width="${f(w+8*u)}" height="${f(hh)}" rx="${f(9*u)}" fill="${op?'#d4202c':'#fff'}" stroke="${op?'#fff':reqOk(d)?'#b07a00':'#80868b'}" stroke-width="${f(2*u)}"/><path d="M${f(px+4*u)} ${f(y)}l${f(5*u)} ${f(-4*u)}v${f(8*u)}z" fill="${op?'#fff':'#3c4043'}"/><text x="${f(px+12*u)}" y="${f(y+4.2*u)}" font-size="${f(11.5*u)}" font-weight="900" fill="${op?'#fff':'#1c1a1b'}">${esc(d.zh)}</text><text x="${f(px+2*u)}" y="${f(y+hh/2+10*u)}" font-size="${f(8.5*u)}" font-weight="700" fill="#5f6368" ${halo}>${esc(d.en)}</text></g>`;continue}
+    s+=op?`<circle cx="${f(x)}" cy="${f(y)}" r="${f(7.5*u)}" fill="#d4202c" stroke="#fff" stroke-width="${f(2.5*u)}"/>`:`<circle cx="${f(x)}" cy="${f(y)}" r="${f(5.5*u)}" fill="#fff" stroke="${reqOk(d)?'#b07a00':'#80868b'}" stroke-width="${f(2*u)}"/>`;
     if(L)s+=`<text x="${f(lx)}" y="${f(ly)}" text-anchor="${anc}" font-size="${f(11.5*u)}" font-weight="${op?900:700}" fill="${op?'#1c1a1b':'#3c4043'}" ${halo}>${esc(d.zh)}</text>`;
     if(L===2){s+=`<text x="${f(lx)}" y="${f(ly+10.5*u)}" text-anchor="${anc}" font-size="${f(8.5*u)}" font-weight="700" fill="#5f6368" ${halo}>${esc(d.en)}</text>`;
       if(op){const st=strength(d),fd=fading(d),bx0=anc==='start'?lx:anc==='middle'?lx-22*u:lx-44*u;for(let i=0;i<5;i++)s+=`<rect x="${f(bx0+i*9*u)}" y="${f(ly+14*u)}" width="${f(7*u)}" height="${f(3.5*u)}" rx="${f(1.7*u)}" fill="${i<st?'#d4202c':fd&&i===st?'#f2b8bc':'#d7d2d2'}" stroke="#fff" stroke-width="${f(.8*u)}"/>`}}
@@ -1388,7 +1391,7 @@ function sheetHTML(d){
     <div class="sub${fd?' fade':''}">${op?`${pipsHTML(st,fd)} Strength ${st} of 5${fd?' · fading: review to keep it strong':''}`:'Locked'} · ${coreW(d).length} words · ${d.gram.length} grammar</div></div></div>
     <div class="tops">${tops}</div>${route}
     <div class="drow">${op?`<button class="pri" id="dgo">${ct?'Continue':'Practise'}</button>`:`<button class="buy" id="dbuy" ${reqOk(d)&&S.coins>=r.fare?'':'disabled'}>Buy ${esc(r?r.line:'')} · HK$${r?r.fare:0}</button>`}
-    ${canTest(d)?`<button id="dtest">Test out</button>`:''}${op?`<button id="dprep">Tutor prep</button>`:''}${op&&xs?`<button id="dxtra">School-list words (${xs})</button>`:''}</div>${op?BONUS.filter(b=>b[9]===d.id).map(b=>`<button class="bonusb" data-bonus="${b[0]}"><span class="zh">${esc(b[2])}</span> <b>Bonus boss: ${esc(b[4])}</b><small>${BG_().beat[b[0]]?'Beaten · fight again for a smaller reward':`Win the ${esc(b[8].toLowerCase())}`}</small></button>`).join(''):''}</div>`;
+    ${canTest(d)?`<button id="dtest">Test out</button>`:''}${op?`<button id="dprep">Tutor prep</button>`:''}${op&&xs?`<button id="dxtra">School-list words (${xs})</button>`:''}</div>${op?BONUS.filter(b=>b[9]===d.id).map(b=>`<button class="bonusb" data-bonus="${b[0]}"><span class="zh">${esc(b[2])}</span> <b>Bonus boss: ${esc(b[4])}</b><small>${(()=>{const n=bonusWords(b).length;return n<8?`Asks only ${esc(d.en)} words: learn ${8-n} more to take it on`:BG_().beat[b[0]]?`Beaten · fight again for a smaller reward · ${n} ${esc(d.en)} words`:`Win the ${esc(b[8].toLowerCase())} · asks your ${n} ${esc(d.en)} words`})()}</small></button>`).join(''):''}</div>`;
 }
 function bindSheet(d){
   const g=id=>document.getElementById(id);
@@ -2206,6 +2209,7 @@ const BOSSES=[
 const BONUS=[['potaat',14,'巨型葡撻','geoi6 jing4 pou4 taat1','The Giant Egg Tart','Hot custard',{double:1.5,heal:10},'葡撻帽','Egg tart hat','mac']];
 const BOSS=id=>BOSSES.find(b=>b[0]===id)||BONUS.find(b=>b[0]===id);
 const beatCount=()=>BOSSES.filter(b=>BG_().beat[b[0]]).length;
+const bonusWords=R=>{const d=DIST(R[9]);return d?d.topics.flatMap(t=>t.core.concat(t.extra)).filter(n=>byN.has(n)&&card(n)).map(n=>byN.get(n)):[]};
 const bossForLevel=L=>BOSSES.find(b=>b[1]===L)||BOSSES[BOSSES.length-1];
 const bossHP=L=>10*(8+Math.round((L-2)*.5))+(L>25?10*(L-25):0);
 const bossHit=L=>Math.round(12+(L-2)*1.2);
@@ -2219,7 +2223,7 @@ let BOSSDATA=null;const bossData=async()=>BOSSDATA||(BOSSDATA=await getJSON('bos
 /* idle animation sequences and particle effects (64px boss space) */
 const BSEQ={potaat:{s:[0,1,0,3],fps:5},tram:{s:[0,1,2,3],fps:10,scroll:[0,76,34]},granddad:{s:[0,1,2,3,3,2,1,0,0,0],fps:6},charsiu:{s:[0,0,0,0,1,2,2,1],fps:10,hit:[2,31,46]},walledcity:{s:[0,0,0,0,1,0,1,0],fps:6},wokchef:{s:[0,1,2,3],fps:8},taichi:{s:[0,1,2],fps:.55},ghostking:{s:[0,0,0,0,0,0,0,1,2,1,2,1,2,1,0],fps:8},challenger:{s:[0,1,0,2],fps:1.6},lion:{s:[0,1],fps:4},seadragon:{s:[0,1,2,3,4,5,6,7],fps:8,scroll:[56,76,14]},golddragon:{fly:1}};
 const BFX={
- potaat:{bob:1,per:1.4,p:[{t:'rise',a:[18,10,46,16],c:['#ffffff','#fff3d6'],r:.25}],atk:'#ffd84a'},
+ potaat:{bob:1,per:1.4,p:[{t:'float',a:[8,24,72,34],c:['#ffffff','#f2f2f4','#dcdce2','#c8c8d0'],r:.32}],walk:{n:9,y:[57,69]},atk:'#ffd84a'},
  pigeon:{bob:1,per:1.6,p:[{t:'drift',a:[18,28,46,50],c:['#e4e6ee','#b8bccb'],r:.02}],atk:'#e4e6ee'},
  dimsum:{bob:1,per:1.8,p:[{t:'rise',a:[8,18,56,30],c:['#ffffff','#e6eef6'],r:.35}],atk:'#ffffff'},
  orderpad:{bob:1,per:.9,p:[],atk:'#e8414a'},
@@ -2265,11 +2269,14 @@ async function startBoss(kind,id,carry){
   if(rl&&rl.length<2){toast('Beat at least 2 bosses to unlock Boss Rush');return}
   const L=kind==='level'?S.lvl+1:kind==='weekly'?Math.max(2,S.lvl):kind==='rush'?rl[ri][1]:BOSS(id)[1];if(kind==='bonus'&&BG_().beat[id])kind='rematch';
   const R=kind==='level'?bossForLevel(L):kind==='rush'?rl[ri]:BOSS(id);
+  /* a bonus boss only asks the words of its own district */
+  const bonusW=BONUS.includes(R)?bonusWords(R):null;
+  if(bonusW&&bonusW.length<8){toast(`Learn at least 8 ${DIST(R[9]).en} words first: this boss only asks about ${DIST(R[9]).en}`);return}
   app.innerHTML=`<div class="stage pad done"><p>Loading the boss…</p></div>`;
   let A;try{A=await bfLoad(R[0])}catch(e){toast('Could not load the boss pictures');show();return}
   const T=today();let pool;
   if(kind==='weekly'){const due=shuf(learned.filter(v=>(card(v.n)[1]||0)<=T));pool=due.length>=8?due:due.concat(shuf(learned.filter(v=>!due.includes(v))))}
-  else pool=shuf(learned);
+  else pool=shuf(bonusW||learned);
   const lvl=Math.max(L,R[1]),max=Math.round(bossHP(lvl)*(kind==='rematch'||kind==='rush'?.75:1));
   const types=['c2e'];if(R[1]>=3||kind==='weekly')types.push('e2c');if(R[1]>=4)types.push('tone');if(R[1]>=5&&canSpeak())types.push('listen');if(R[1]>=7)types.push('e2j');if(R[1]>=9)types.push('type');
   sess={mode:'boss',quiz:true,q:[],i:0};
@@ -2298,7 +2305,7 @@ function bfHud(){const g=i=>document.getElementById(i);if(!g('bfhpb'))return;
   const pct=BF.combo>=10?50:BF.combo>=5?25:0;g('bfcombo').innerHTML=BF.combo>1?`Combo ×${BF.combo}<small>${pct?'+'+pct+'% damage':BF.combo+' in a row'}</small>`:''}
 function bfItems(){const bag=BG_().bag,left=3-BF.used;
   const sn=SNACKS.filter(s=>bag[s[0]]).map(s=>`<button data-it="${s[0]}" ${left<1||(s[0]==='laisee'&&BF.laisee)?'disabled':''} class="${(s[0]==='amulet'&&BF.amulet)||(s[0]==='curry'&&BF.curry)||(s[0]==='laisee'&&BF.laisee)?'on':''}" title="${esc(s[4])}">${armIcon(s[0]).replace('class="aic"','class="aic sm"')}<span class="zh">${esc(s[1])}</span><b>${bag[s[0]]}</b></button>`).join('');
-  document.getElementById('bfit').innerHTML=`<button data-it="hint" ${S.hints<1?'disabled':''}>${PUI.hints}<b>${S.hints}</b></button><button data-it="chance" class="${BF.chance?'on':''}" ${S.chances<1?'disabled':''}>${PUI.chances}<b>${S.chances}</b></button>${sn||'<small class="bfnone">Buy snacks for fights in the shop</small>'}`}
+  document.getElementById('bfit').innerHTML=`<button data-it="hint" ${S.hints<1?'disabled':''}>${PUI.hints}<b>${S.hints}</b></button><button data-it="chance" class="${BF.chance?'on':''}" ${S.chances<1?'disabled':''}>${PUI.chances}<b>${S.chances}</b></button>${sn||'<small class="bfnone">Buy snacks for fights in the Armoury</small>'}`}
 function bfItem(id){if(!BF||BF.dead)return;const bag=BG_().bag;
   if(id==='hint'){if(S.hints<1||BF.busy||!BF.opts)return;const w=[...document.querySelectorAll('#bfans .opt')].filter(b=>b.dataset.a!==BF.ans&&!b.disabled);if(w.length<2)return;const b=pick(w);b.disabled=true;b.classList.add('gone');S.hints--;save();bfItems();return}
   if(id==='chance'){if(S.chances<1||BF.chance)return;BF.chance=true;bfItems();return}
@@ -2399,11 +2406,26 @@ function bfLose(){if(BF.rush)return bfRushEnd(BF.rush.i,BF.rush.list.length,fals
 function bfSpawn(fx,ox){for(const p of fx.p||[]){let n=p.r;while(n>0){if(Math.random()<n){
   if(p.t==='orbit'){BF.parts.push({orb:p.o,bx:ox,ang:Math.random()*6.28,c:pick(p.c),l:40})}
   else{const [x0,y0,x1,y1]=p.a,x=ox+x0+Math.random()*(x1-x0),y=y0+Math.random()*(y1-y0),c=pick(p.c);
+   if(p.t==='float'){const l0=40+Math.random()*110,sz=Math.random()<.55?1:Math.random()<.7?2:3;BF.parts.push({x,y,vx:(Math.random()-.5)*.08,vy:-(.12+Math.random()*.3)*(sz===3?.7:1),wob:Math.random()*6,c,l:l0,l0,sz,fp:.6+Math.random()*1.8,a0:.45+Math.random()*.5})}
    if(p.t==='rise')BF.parts.push({x,y,vx:0,vy:-.18-Math.random()*.25,wob:Math.random()*6,c,l:50+Math.random()*60});
    if(p.t==='fall')BF.parts.push({x,y,vx:0,vy:.3,g:.03,c,l:50});
    if(p.t==='rain')BF.parts.push({x,y,vx:-.8,vy:2.2,c,l:40,streak:1});
    if(p.t==='drift')BF.parts.push({x,y,vx:(p.vx||0)+(Math.random()-.5)*.15,vy:(Math.random()-.5)*.1,c,l:60+Math.random()*60});
    if(p.t==='spark')BF.parts.push({x,y,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.8,g:.04,c,l:14+Math.random()*12})}}n--}}}
+/* tourists: little pixel people who stroll across the arena, now and then stopping to take a photo */
+const TOUR={shirts:['#e8414a','#4fb0e6','#ffd23f','#7ad04a','#ffffff','#f28ac0','#9a7ae6','#ff9a3a'],legs:['#2a3a6a','#3a3640','#c8b898','#5a4a3a','#e6e0d0'],skin:['#f6d2b0','#e8b890','#c8926a','#8a5a3a'],hair:['#1a1418','#3a2418','#6a4a2a','#c8a060']};
+let WK=null;
+function bfWalkers(ctx,cfg,t,id){const W=112;
+  if(!WK||WK.id!==id){WK={id,list:[]};for(let i=0;i<cfg.n;i++)WK.list.push({x:Math.random()*W,d:Math.random()<.5?1:-1,v:.08+Math.random()*.16,y:cfg.y[0]+Math.random()*(cfg.y[1]-cfg.y[0]),sh:pick(TOUR.shirts),lg:pick(TOUR.legs),sk:pick(TOUR.skin),hr:pick(TOUR.hair),hat:Math.random()<.35?pick(['#f4e0a0','#e8414a','#ffffff','#4fb0e6']):null,bag:Math.random()<.4?pick(['#5a3a20','#e8414a','#2a2a35']):null,stop:0,ph:Math.random()*6});WK.list.sort((a,b)=>a.y-b.y)}
+  for(const w of WK.list){
+    if(w.stop>0)w.stop--;else{w.x+=w.d*w.v;if(Math.random()<.0018)w.stop=90+Math.random()*120}
+    if(w.x>W+6)w.x=-6;if(w.x<-6)w.x=W+6;
+    const X=Math.round(w.x),Y=Math.round(w.y),walking=w.stop<=0,st=walking?Math.floor(t*6*w.v/.15+w.ph)%2:0,f=(c,x,y,ww,hh)=>{ctx.fillStyle=c;ctx.fillRect(X+(w.d<0?-x-ww+1:x),Y+y,ww,hh)};
+    if(st){f(w.lg,-1,-4,1,4);f(w.lg,1,-3,1,3)}else{f(w.lg,-1,-4,1,4);f(w.lg,1,-4,1,4)}
+    f(w.lg,-1,-5,3,1);f(w.sh,-1,-9,3,4);f(w.sk,-1,-12,3,3);f(w.hr,-1,-12,3,1);f(w.hr,-1,-11,1,1);
+    if(w.hat){f(w.hat,-2,-13,5,1);f(w.hat,-1,-14,3,1)}
+    if(w.bag)f(w.bag,-2,-8,1,3);
+    if(walking)f(w.sk,2,-8+st,1,2);else{f(w.sk,2,-10,1,1);f('#2a2a35',2,-11,2,2);if(w.stop%40<3)f('#ffffff',3,-12,1,1)}}}
 function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('bfc');if(!cv){bfRAF=0;return}
   const ctx=cv.getContext('2d'),W=112,H=76,OY=12,t=Math.max(0,(now-BF.t0)/1000),A=BF.A,b=A.b,fx=BFX[b.id]||{},sq=BSEQ[b.id]||{},an=BF.anim;ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
   const vc=document.getElementById('bfv'),dpr=Math.min(3,window.devicePixelRatio||1),cw=vc.clientWidth,ch=vc.clientHeight;
@@ -2416,6 +2438,7 @@ function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('b
     if(y1<H)ctx.drawImage(A.bg,0,y1,W,H-y1,0,y1,W,H-y1);
     if(b.id==='seadragon'){ctx.fillStyle='#6a9ac8';for(let y=y0+2;y<y1;y+=4)for(let x=0;x<W;x+=9)ctx.fillRect((x+Math.floor(t*sp*1.6)+y*3)%W,y,3,1)}}
   else ctx.drawImage(A.bg,0,0);
+  if(fx.walk)bfWalkers(ctx,fx.walk,t,b.id);
   if(fx.flick&&Math.random()<.04){const [x0,y0,x1,y1]=fx.flick;ctx.fillStyle='#000a';ctx.fillRect(x0+2,y0+4,x1-x0,y1-y0)}
   let fi=0;if(sq.s){fi=sq.s[Math.floor(t*sq.fps)%sq.s.length];if(sq.hit&&fi===sq.hit[0]&&BF.lastFi!==fi&&!BF.dead){bfBurst('#ffffff',10,b.ax+sq.hit[1],sq.hit[2],1.4);an.hit=Math.max(an.hit||0,4)}}
   BF.lastFi=fi;BF.fi=fi;
@@ -2447,7 +2470,7 @@ function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('b
     if(p.delay>0){p.delay--;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);continue}
     if(p.orb){p.ang+=.12;p.l--;const [ox,oy,r]=p.orb;ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.l/20);ctx.fillRect(Math.round(p.bx+ox+Math.cos(p.ang)*r),Math.round(oy+Math.sin(p.ang)*r),1,1);ctx.globalAlpha=1;if(p.l<=0)P.splice(i,1);continue}
     p.vy+=p.g||0;p.x+=p.vx+(p.wob!==undefined?Math.sin(t*3+p.wob)*.15:0);p.y+=p.vy;p.l--;
-    if(p.streak){o.globalAlpha=.75;o.strokeStyle=p.c;o.lineWidth=.35;o.lineCap='round';o.beginPath();o.moveTo(p.x,p.y+OY);o.lineTo(p.x-p.vx*1.3,p.y+OY-p.vy*1.3);o.stroke();o.globalAlpha=1}else{ctx.globalAlpha=Math.max(0,Math.min(1,p.l/20));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1)}
+    if(p.streak){o.globalAlpha=.75;o.strokeStyle=p.c;o.lineWidth=.35;o.lineCap='round';o.beginPath();o.moveTo(p.x,p.y+OY);o.lineTo(p.x-p.vx*1.3,p.y+OY-p.vy*1.3);o.stroke();o.globalAlpha=1}else{ctx.globalAlpha=p.sz?p.a0*Math.pow(Math.max(0,p.l/p.l0),p.fp):Math.max(0,Math.min(1,p.l/20));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),p.sz||1,p.sz||1)}
     ctx.globalAlpha=1;if(p.l<=0||p.y>H||p.x<-4||p.x>W+4)P.splice(i,1)}
   ctx.restore();if(P.length>3000)P.splice(0,P.length-3000);
   bfRAF=requestAnimationFrame(bfFrame)}
