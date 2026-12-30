@@ -288,7 +288,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .bf.shake{animation:bfsh .32s}@keyframes bfsh{20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
 .bf.hurt::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px #e8414acc;pointer-events:none;animation:bffd .5s forwards}@keyframes bffd{to{opacity:0}}
 .bfa{position:relative;overflow:hidden;background:#000}
-#bfc{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
+#bfc{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}#bfv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bfh{position:absolute;inset:0 0 auto 0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 18px;background:linear-gradient(#000c,#0000);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
 .bfh button{width:36px;height:36px;border-radius:10px;border:1px solid #fff3;background:#0008;color:#fff;font-size:22px;line-height:1}
 .bfn{font-weight:900;font-size:16px;line-height:1.1;text-shadow:0 1px 0 #000}.bfn small{display:block;font-weight:700;font-size:12px;color:#e8b84a}
@@ -621,7 +621,7 @@ const ITEMS=[
  {id:'neon',s:'theme',zh:'霓虹',j:'ngai4 hung4',en:'neon',p:400,l:7,c:'#d81b7a'}];
 const BOTP={};for(let i=ITEMS.length-1;i>=0;i--)if(ITEMS[i].s==='bot'){BOTP[ITEMS[i].id]=ITEMS[i].p;ITEMS.splice(i,1)}
 const item=(s,id)=>ITEMS.find(x=>x.s===s&&x.id===id);
-const owns=(s,id)=>{const it=item(s,id);return !!it&&(it.p===0||!!S.owned[s+':'+id])};
+const owns=(s,id)=>{const it=item(s,id);if(it&&it.boss)return !!(S.bg&&S.bg.beat&&S.bg.beat[it.boss]);if(it&&it.gear)return !!(S.bg&&S.bg.own&&S.bg.own[it.gear]);return !!it&&(it.p===0||!!S.owned[s+':'+id])};
 /* ---------- 48-pixel item art (Stardew-style redraw). Every rect is in the 48 grid. ---------- */
 const F1=a=>a.map(r=>[r[0],r[1],r[2],r[3],r[4],1]);
 /* G: draw a sprite from text rows; '.' is transparent */
@@ -759,6 +759,8 @@ ITEMS.forEach(it=>{const k=ART[it.s+':'+it.id];if(k)it.r=k});
 const LIPS=[null,'#d9607a','#c8202f','#8e2a5a','#c98a7a'],SHADOWS=[null,'#e8a0b8','#a8735a','#7fa6d9','#a98bd6'];
 /* ---------- avatar: portrait layers from the Stardew Valley Character Creator (art by Poltergeister, code by Jaz; CC BY-NC-SA 4.0), loaded from sdv.json ---------- */
 let SDV=null;
+const BOSS_WEAR=[["hat", "hat", "boss pigeon", "白鴿羽毛髮夾", "baak6 gaap3 jyu5 mou4 faat3 gaap2", "Pigeon-feather hair clip", "pigeon"], ["acc", "acc", "boss dimsum", "點心印仔咭", "dim2 sam1 jan3 zai2 kaat1", "Dim sum stamp card", "dimsum"], ["hat", "hat", "boss orderpad", "伙記帽", "fo2 gei3 mou2", "Waiter's cap", "orderpad"], ["top", "jacket", "boss granddad", "白背心", "baak6 bui3 sam1", "White vest", "granddad"], ["hat", "hat", "boss tram", "電車司機帽", "din6 ce1 si1 gei1 mou2", "Tram driver's cap", "tram"], ["acc", "acc", "boss minibus", "頸巾", "geng2 gan1", "Neck towel", "minibus"], ["hat", "hat", "boss typhoon", "八號風球髮箍", "baat3 hou6 fung1 kau4 faat3 kwu1", "Typhoon-signal headband", "typhoon"], ["acc", "acc", "boss charsiu", "叉燒", "caa1 siu1", "Char siu on a hook", "charsiu"], ["acc", "acc", "boss walledcity", "石獅頸鈴", "sek6 si1 geng2 ling4", "Stone lion bell collar", "walledcity"], ["acc", "acc", "boss neon", "黑超", "hak1 ciu1", "Bouncer shades", "neon"], ["acc", "acc", "boss lion", "獅毛頸巾", "si1 mou4 geng2 gan1", "Lion-mane scarf", "lion"], ["acc", "acc", "boss mahjong", "貓眼眼鏡", "maau1 ngaan5 ngaan5 geng2", "Cat-eye glasses", "mahjong"], ["acc", "acc", "boss seadragon", "小海龍", "siu2 hoi2 lung4", "Pet sea dragon", "seadragon"], ["hat", "hat", "boss vampire", "殭屍符", "goeng1 si1 fu4", "Forehead talisman", "vampire"], ["acc", "acc", "boss tofu", "臭豆腐串", "cau3 dau6 fu6 cyun3", "Stinky tofu skewer", "tofu"], ["hat", "hat", "boss wokchef", "紅色汗巾", "hung4 sik1 hon6 gan1", "Red sweatband", "wokchef"], ["acc", "acc", "boss boar", "野豬獠牙頸鏈", "je5 zyu1 liu4 ngaa4 geng2 lin2", "Boar-tusk necklace", "boar"], ["acc", "acc", "boss fishmonger", "鮮魚", "sin1 jyu4", "Fresh fish", "fishmonger"], ["hat", "hat", "boss lionrock", "行山頭燈", "haang4 saan1 tau4 dang1", "Hiking headlamp", "lionrock"], ["acc", "acc", "boss taichi", "太極扇", "taai3 gik6 sin3", "Tai chi fan", "taichi"], ["hat", "hat", "boss ghostking", "大士王面具", "daai6 si6 wong4 min6 geoi6", "Ghost King mask", "ghostking"], ["acc", "acc", "boss fengshui", "羅盤", "lo4 pun4", "Feng shui compass", "fengshui"], ["hat", "hat", "boss golddragon", "金龍冠", "gam1 lung4 gun1", "Golden dragon crown", "golddragon"], ["hat", "hat", "boss challenger", "黑帶", "hak1 daai2", "Black belt, tied as a headband", "challenger"]];
+const GEAR_WEAR=[["acc", "acc", "gear chop", "筷子", "faai3 zi2", "Chopsticks", "chop"], ["acc", "acc", "gear duster", "雞毛掃", "gai1 mou4 sou3", "Feather duster", "duster"], ["acc", "acc", "gear umb", "雨遮", "jyu5 ze1", "Umbrella", "umb"], ["acc", "acc", "gear nun", "雙節棍", "soeng1 zit3 gwan3", "Nunchucks", "nun"], ["acc", "acc", "gear cleaver", "菜刀", "coi3 dou1", "Cleaver", "cleaver"], ["acc", "acc", "gear gdao", "關刀", "gwaan1 dou1", "Guan dao", "gdao"], ["top", "jacket", "gear blazer", "校褸", "haau6 lau1", "School blazer", "blazer"], ["top", "jacket", "gear raincoat", "雨褸", "jyu5 lau1", "Raincoat", "raincoat"], ["top", "jacket", "gear lamellar", "札甲", "zaat3 gaap3", "Lamellar armour", "lamellar"], ["hat", "hat", "gear helmet", "將軍盔", "zoeng3 gwan1 kwai1", "General's helmet", "helmet"]];
 const SDV_ITEMS=(()=>{const o=[];
  const add=(s,k,v,zh,j,en,p,l)=>o.push({id:v.toLowerCase().replace(/[^a-z0-9]+/g,'-'),s,k,v,zh,j,en,p,l});
  [['witch hat','巫師帽','mou4 si1 mou2','witch hat',120,4],['witch hat 2','尖頂帽','zim1 deng2 mou2','pointed hat',120,5],['rose','玫瑰','mui4 gwai3','rose',40,1],['big bow','大蝴蝶結','daai6 wu4 dip6 git3','big bow',60,2],['bowler hat','禮帽','lai5 mou2','bowler hat',90,3],['cap','鴨舌帽','aap3 sit3 mou2','baseball cap',40,1],['cowboy hat','牛仔帽','ngau4 zai2 mou2','cowboy hat',110,4],['flower','花','faa1','flower',30,1],['hair bow','蝴蝶結','wu4 dip6 git3','hair bow',35,1],['hair ribbon','絲帶','si1 daai2','ribbon',35,1],['headband','頭箍','tau4 ku1','headband',30,1],['newsboy cap','報童帽','bou3 tung4 mou2','newsboy cap',80,2],['official cap','制服帽','zai3 fuk6 mou2','uniform cap',100,3],['official cap 2','船長帽','syun4 zoeng2 mou2',"captain's cap",120,5],['star clip','星星髮夾','sing1 sing1 faat3 gaap2','star hair clip',30,1],['straw hat','草帽','cou2 mou2','straw hat',70,2],['sun hat','遮陽帽','ze1 joeng4 mou2','sun hat',70,2],['tophat','高帽','gou1 mou2','top hat',150,6],['trashcan hat','垃圾桶蓋','laap6 saap3 tung2 goi3','bin lid',60,3],['tropiclip','熱帶髮夾','jit6 daai3 faat3 gaap2','tropical clip',40,2],['watermelon band','西瓜頭箍','sai1 gwaa1 tau4 ku1','watermelon headband',50,2],['sunglasses on head','頭頂黑超','tau4 deng2 haak1 ciu1','sunglasses on your head',80,3],['tricorn','三角帽','saam1 gok3 mou2','tricorn hat',130,6],['viking hat','維京頭盔','wai4 ging1 tau4 kwai1','viking helmet',200,8],['winter hat','冷帽','laang1 mou2','woolly hat',60,2],['bandana','頭巾','tau4 gan1','bandana',50,2],['beach hat 2','闊邊帽','fut3 bin1 mou2','wide-brimmed hat',90,3],['beach hat','沙灘帽','saa1 taan1 mou2','beach hat',90,3],['Beanie','毛冷帽','mou4 laang1 mou2','beanie',60,1],['cat ears','貓耳','maau1 ji5','cat ears',120,5],['crown','皇冠','wong4 gun1','crown',800,12],['ear muffs','耳罩','ji5 zaau3','ear muffs',70,3],['exotic flower','大紅花','daai6 hung4 faa1','hibiscus',50,2],['flower crown','花冠','faa1 gun1','flower crown',150,6],['goggles on head','護目鏡','wu6 muk6 geng3','goggles',100,4],['horns','角','gok3','horns',180,7],['knitted cap','冷帽仔','laang1 mou2 zai2','knitted cap',60,2],['pirate hat 1','海盜帽','hoi2 dou6 mou2','pirate hat',200,8],['pirate hat','海盜船長帽','hoi2 dou6 syun4 zoeng2 mou2','pirate captain hat',300,10]].forEach(a=>add('hat','hat',...a));
@@ -774,13 +776,17 @@ const SDV_ITEMS=(()=>{const o=[];
  add('ear','acc','hk jadeear','玉耳環','juk6 ji5 waan2','jade earring',180,6);
  add('hat','hat','hk skullcap','瓜皮帽','gwaa1 pei4 mou2','skullcap',110,4);
  [['hk redpacket','利是','lai6 si6','red packet',88,2],['hk mahjong','麻雀心口針','maa4 zoek2 sam1 hau2 zam1','mahjong tile brooch',120,5],['hk minibus','小巴牌襟章','siu2 baa1 paai2 kam1 zoeng1','minibus sign badge',90,3]].forEach(a=>add('acc','acc',...a));
+ /* boss prizes (won by beating each boss) and fight gear (bought in Fight gear) */
+ BOSS_WEAR.forEach(([s,k,v,zh,j,en,b])=>{add(s,k,v,zh,j,en,0,1);o[o.length-1].boss=b});
+ GEAR_WEAR.forEach(([s,k,v,zh,j,en,g])=>{add(s,k,v,zh,j,en,0,1);o[o.length-1].gear=g});
  o.forEach(x=>{if(x.v.startsWith('hk '))x.hk=1});
  return o})();
 /* swap the template palette of each colour family for the chosen one */
 function sdvMap(eq,kinds){const m=new Map();const sel={skin:eq.skin,hair:eq.hc,eye:eq.ec,shirt:eq.sc,jacket:eq.tc,other:eq.tc,hat:eq.htc,acc:eq.ac};
   kinds.forEach(k=>{const P=SDV.pal[k];if(!P)return;const d=P[0],n=P[Math.max(0,Math.min(P.length-1,(sel[k]|0||1)-1))];d.forEach((c,i)=>{if(!m.has(c))m.set(c,n[i])})});return m}
 function sdvPaint(buf,key,m,bgb){const r=SDV.L[key];if(!r)return;const cols=SDV.cols;for(let i=0;i<r.length;i+=3){const c0=cols[r[i+2]],er=bgb&&c0==='#ffffff',c=m.get(c0)||c0;for(let p=r[i];p<r[i]+r[i+1];p++)buf[p]=er?bgb[p]:c}}
-function avatarBuf(eq,opt={}){
+let AVX={};const AVXI={};
+function avatarBuf(eq,opt={}){avatarBuf.meta=null;
   const N=64,buf=new Array(N*N).fill(null);
   const rect=(x,y,w,h,c)=>{for(let j=Math.max(0,y);j<Math.min(N,y+h);j++)for(let i=Math.max(0,x);i<Math.min(N,x+w);i++)buf[j*N+i]=c};
   if(!opt.nobg){const bgA=ART['bg:'+eq.bg]||ART['bg:plain'];bgA.forEach(([x,y,w,h,c])=>{const x0=Math.round(x*4/3),y0=Math.round(y*4/3),x1=Math.round((x+w)*4/3),y1=Math.round((y+h)*4/3);rect(x0,y0,x1-x0,y1-y0,c)})}
@@ -793,8 +799,11 @@ function avatarBuf(eq,opt={}){
     ['base',K('markB',eq.mark),K('markB',eq.mark2),K('bhair',eq.bhair),K('thairB',eq.thair),K('eyes',eq.eyes),K('brow',eq.brow),K('shape',eq.shape),K('mouth',eq.mouth),K('nose',eq.nose),K('markT',eq.mark),K('markT',eq.mark2)].forEach(k=>k&&sdvPaint(buf,k,mF));
     const special=top&&top.k==='special';
     [special?'':K('shirt',eq.shirt),special?'':K('sleeve',eq.sleeve),top&&top.k==='jacket'?K('jacket',top.v):'',special?K('special',top.v):'',acc?K('acc',acc.v):'',ear?K('acc',ear.v):''].forEach(k=>k&&sdvPaint(buf,k,mS));
+    const ex=[top&&top.k==='jacket'?K('jacket',top.v):'',acc?K('acc',acc.v):'',hat?K('hatT',hat.v):''].filter(k=>k&&AVX[k]);
+    const under=ex.length?buf.slice():null,accB=ex.length&&acc?new Array(N*N).fill(null):null;if(accB)sdvPaint(accB,K('acc',acc.v),mS);
     [K('beard',eq.beard),K('thairT',eq.thair)].forEach(k=>k&&sdvPaint(buf,k,mT));
     if(hat)sdvPaint(buf,K('hatT',hat.v),mH,bgb);
+    if(ex.length)avatarBuf.meta={ex,under,accB};
   }
   /* held item, raised in a hand in the lower right corner */
   if(eq.held&&!opt.nobg){const it=item('held',eq.held);if(it&&it.r){const rs=it.r.filter(a=>a[5]);if(rs.length){
@@ -806,15 +815,27 @@ function avatarBuf(eq,opt={}){
     for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){const c=B.get((x0+Math.floor(i*3/4))+','+(y0+Math.floor(j*3/4)));if(c)R2(ox+i,oy+j,1,1,c)}
     R2(49,58,9,6,s0);R2(48,59,1,5,s0);R2(58,59,1,5,s1);[60,62].forEach(y=>R2(50,y,7,1,s1));R2(47,57,3,3,s0);R2(49,63,9,1,s2);
     const b2=buf.slice();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(mark[i])continue;if([[1,0],[-1,0],[0,1],[0,-1]].some(([dx,dy])=>{const X=x+dx,Y=y+dy;return X>=0&&Y>=0&&X<N&&Y<N&&mark[Y*N+X]}))b2[i]=ol}for(let i=0;i<N*N;i++)buf[i]=b2[i]}}}
+  if(avatarBuf.meta){const m=avatarBuf.meta;m.over=buf.map((c,i)=>c!==m.under[i]?c:null)}
   return buf}
-function avatarSVG(eq,cls='ava',opt={}){const N=64,buf=avatarBuf(eq,opt);
-  let out='';for(let y=0;y<N;y++){let x=0;while(x<N){const c=buf[y*N+x];let w=1;while(x+w<N&&buf[y*N+x+w]===c)w++;if(c)out+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;x+=w}}
+const avRects=b=>{const N=64;let out='';for(let y=0;y<N;y++){let x=0;while(x<N){const c=b[y*N+x];let w=1;while(x+w<N&&b[y*N+x+w]===c)w++;if(c)out+=`<rect x="${x}" y="${y}" width="${w}" height="1" fill="${c}"/>`;x+=w}}return out};
+const avDark=c=>{const n=parseInt(c.slice(1),16);return `rgb(${(n>>16&255)*.45|0},${(n>>8&255)*.45|0},${(n&255)*.45|0})`};
+const avPaths=(list,under)=>(list||[]).filter(s=>!!s.u===under).map(s=>{const d='M'+s.p.map(p=>p.join(' ')).join(' L');return `<path d="${d}" stroke="${avDark(s.c)}" stroke-width="${s.w+.7}"/><path d="${d}" stroke="${s.c}" stroke-width="${s.w}"/>`}).join('');
+function avatarSVG(eq,cls='ava',opt={}){const N=64,buf=avatarBuf(eq,opt),m=avatarBuf.meta;
+  let out='';
+  if(m){const X=m.ex.map(k=>AVX[k]),g=h=>`<g fill="none" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision">${h}</g>`;
+    out=avRects(m.under)+X.filter(x=>x.img).map(x=>`<image href="${x.img}" x="0" y="0" width="64" height="64" style="image-rendering:auto"/>`).join('')+g(X.map(x=>avPaths(x.s,true)).join(''))+(m.accB?avRects(m.accB):'')+avRects(m.over)+g(X.map(x=>avPaths(x.s,false)).join(''))}
+  else out=avRects(buf);
   return `<svg class="${cls}" viewBox="${opt.crop||'0 0 64 64'}" shape-rendering="crispEdges" role="img" aria-label="Your portrait">${out}</svg>`;
 }
 /* small pictures for the shop: drawn once to a PNG and cached */
 const AVC=new Map();
 function avatarIMG(eq,opt={},alt=''){const key=JSON.stringify([eq,opt]);let u=AVC.get(key);
-  if(!u){const buf=avatarBuf(eq,opt),[cx,cy,cw,ch]=(opt.crop||'0 0 64 64').split(' ').map(Number),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d'),im=g.createImageData(cw,ch);
+  if(!u){const buf0=avatarBuf(eq,opt),m=avatarBuf.meta;if(m){const [cx,cy,cw,ch]=(opt.crop||'0 0 64 64').split(' ').map(Number),K=4,cv=document.createElement('canvas');cv.width=cw*K;cv.height=ch*K;const g=cv.getContext('2d');g.imageSmoothingEnabled=false;
+      const px=b=>{const c1=document.createElement('canvas');c1.width=c1.height=64;const x1=c1.getContext('2d'),im=x1.createImageData(64,64);b.forEach((c,i)=>{if(!c)return;const n=parseInt(c.slice(1),16);im.data[i*4]=n>>16;im.data[i*4+1]=n>>8&255;im.data[i*4+2]=n&255;im.data[i*4+3]=255});x1.putImageData(im,0,0);g.imageSmoothingEnabled=false;g.drawImage(c1,-cx*K,-cy*K,64*K,64*K)};
+      const X=m.ex.map(k=>AVX[k]),st=under=>{g.setTransform(K,0,0,K,-cx*K,-cy*K);g.lineCap='round';g.lineJoin='round';X.forEach(x=>(x.s||[]).filter(s=>!!s.u===under).forEach(s=>{[[avDark(s.c),s.w+.7],[s.c,s.w]].forEach(([c,w])=>{g.beginPath();s.p.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.strokeStyle=c;g.lineWidth=w;g.stroke()})}));g.setTransform(1,0,0,1,0,0)};
+      let ok=true;px(m.under);X.forEach(x=>{if(x.img){if(AVXI[x.img]&&AVXI[x.img].complete&&AVXI[x.img].naturalWidth){g.imageSmoothingEnabled=true;g.drawImage(AVXI[x.img],-cx*K,-cy*K,64*K,64*K)}else ok=false}});st(true);if(m.accB)px(m.accB);px(m.over);st(false);
+      u=cv.toDataURL();if(ok)AVC.set(key,u);return `<img src="${u}" alt="${alt}">`}
+    const buf=buf0,[cx,cy,cw,ch]=(opt.crop||'0 0 64 64').split(' ').map(Number),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;const g=cv.getContext('2d'),im=g.createImageData(cw,ch);
     for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const c=buf[(y+cy)*64+x+cx];if(!c)continue;const n=parseInt(c.slice(1),16),i=(y*cw+x)*4;im.data[i]=n>>16;im.data[i+1]=n>>8&255;im.data[i+2]=n&255;im.data[i+3]=255}
     g.putImageData(im,0,0);u=cv.toDataURL();if(AVC.size>900)AVC.clear();AVC.set(key,u)}
   return `<img src="${u}" alt="${alt}" style="image-rendering:pixelated">`}
@@ -1367,6 +1388,8 @@ function shop(){
     let btn;
     if(worn)btn=canOff?`<button id="buy" data-a="off">Take it off</button>`:`<button disabled>${sel.s==='theme'?'In use':'Wearing'}</button>`;
     else if(own)btn=`<button id="buy" data-a="wear">${sel.s==='theme'?'Use this theme':sel.s==='bg'?'Use this background':'Wear it'}</button>`;
+    else if(sel.boss)btn=`<button disabled>Beat ${esc(BOSS(sel.boss)[2])} to win this</button>`;
+    else if(sel.gear)btn=`<button disabled>Buy it in Fight gear</button>`;
     else if(S.lvl<sel.l)btn=`<button disabled>Unlocks at level ${sel.l}</button>`;
     else if(S.coins<sel.p)btn=`<button disabled>Need HK$${sel.p-S.coins} more</button>`;
     else btn=`<button id="buy" data-a="buy">Buy for HK$${sel.p}</button>`;
@@ -1374,8 +1397,8 @@ function shop(){
   } else act=`<div class="act"><small>Tap an item to try it on. Each one is a word to learn too.</small></div>`;
   let body='';
   if(shopCat==='gear'){const bg=BG_();
-    const gr=(g)=>{const own=bg.own[g[0]],lock=S.lvl<g[6],best=bestGear(g[4]),eqd=best&&best[0]===g[0];return `<div class="row"><span><span class="zh">${esc(g[1])}</span> ${esc(g[2])}<small>${esc(g[3])} · ${g[4]==='w'?'+'+Math.round(g[5]*100)+'% damage':'blocks '+Math.round(g[5]*100)+'% of each hit'}${eqd?' · in use':''}</small></span>${own?'<small>Owned</small>':`<button data-gear="${g[0]}" ${lock||S.coins<g[7]?'disabled':''}>${lock?'Level '+g[6]:'HK$'+g[7]}</button>`}</div>`};
-    body=`<div class="gear"><p class="foot" style="text-align:left">Bosses guard each level. Your best weapon and armour are used automatically. Snacks are used mid-fight, up to 3 per fight.</p><h2>Weapons</h2>${GEAR.filter(g=>g[4]==='w').map(gr).join('')}<h2>Armour</h2>${GEAR.filter(g=>g[4]==='a').map(gr).join('')}<h2>Snacks for fights</h2>${SNACKS.map(s=>`<div class="row"><span><span class="zh">${esc(s[1])}</span> ${esc(s[2])}<small>${esc(s[3])} · ${esc(s[4])} You have ${bg.bag[s[0]]||0}.</small></span><button data-snack="${s[0]}" ${S.coins<s[5]||(bg.bag[s[0]]||0)>=9?'disabled':''}>${(bg.bag[s[0]]||0)>=9?'Max 9':'HK$'+s[5]}</button></div>`).join('')}</div>`;
+    const gr=(g)=>{const own=bg.own[g[0]],lock=S.lvl<g[6],best=bestGear(g[4]),eqd=best&&best[0]===g[0];const wi=SDV_ITEMS.find(x=>x.gear===g[0]),worn=wi&&S.eq[wi.s]===wi.id;return `<div class="row"><span><span class="zh">${esc(g[1])}</span> ${esc(g[2])}<small>${esc(g[3])} · ${g[4]==='w'?'+'+Math.round(g[5]*100)+'% damage':'blocks '+Math.round(g[5]*100)+'% of each hit'}${eqd?' · in use':''}</small></span>${own?(wi?`<button data-wear="${g[0]}">${worn?'Take it off':'Wear it'}</button>`:'<small>Owned</small>'):`<button data-gear="${g[0]}" ${lock||S.coins<g[7]?'disabled':''}>${lock?'Level '+g[6]:'HK$'+g[7]}</button>`}</div>`};
+    body=`<div class="gear"><p class="foot" style="text-align:left">Bosses guard each level. Your best weapon and armour count in every fight, whether or not you wear them. Snacks are used mid-fight, up to 3 per fight.</p><h2>Weapons</h2>${GEAR.filter(g=>g[4]==='w').map(gr).join('')}<h2>Armour</h2>${GEAR.filter(g=>g[4]==='a').map(gr).join('')}<h2>Snacks for fights</h2>${SNACKS.map(s=>`<div class="row"><span><span class="zh">${esc(s[1])}</span> ${esc(s[2])}<small>${esc(s[3])} · ${esc(s[4])} You have ${bg.bag[s[0]]||0}.</small></span><button data-snack="${s[0]}" ${S.coins<s[5]||(bg.bag[s[0]]||0)>=9?'disabled':''}>${(bg.bag[s[0]]||0)>=9?'Max 9':'HK$'+s[5]}</button></div>`).join('')}</div>`;
   } else if(shopCat==='pu'){
     body=`<div class="pu">${PU.map(([k,n,z,j,d,p,max])=>`<div><span class="puic">${PUI[k]}</span><span style="flex:1"><b>${n}</b> <span class="zh">${z}</span> <small>${j}</small><small>${d} You have ${S[k]}.</small></span><button data-pu="${k}" ${S.coins<p||S[k]>=max?'disabled':''}>${S[k]>=max?'Max '+max:'HK$'+p}</button></div>`).join('')}</div>`;
   } else {
@@ -1394,12 +1417,12 @@ function shop(){
       else if(shopCat==='acc'||shopCat==='ear')extra=sw('ac','Accessory colour','acc');
     }
     if(shopCat==='theme')themePrices();
-    const grp=['hat','top','acc','ear'].includes(shopCat)?[[shopCat,'Hong Kong picks',x=>x.hk],[shopCat,'More',x=>!x.hk]]:shopCat==='theme'?[['theme','In season now',x=>x.season]].concat(Object.entries(THG).map(([g,n])=>['theme',n,x=>x.g===g&&!x.season])):[[shopCat,'']];
+    const grp=['hat','top','acc','ear'].includes(shopCat)?[[shopCat,'Boss prizes',x=>x.boss],[shopCat,'Fight gear',x=>x.gear],[shopCat,'Hong Kong picks',x=>x.hk],[shopCat,'More',x=>!x.hk&&!x.boss&&!x.gear]]:shopCat==='theme'?[['theme','In season now',x=>x.season]].concat(Object.entries(THG).map(([g,n])=>['theme',n,x=>x.g===g&&!x.season])):[[shopCat,'']];
     body=extra+grp.map(([gs,gn,fl])=>{const list=ITEMS.filter(x=>x.s===gs&&(!fl||fl(x))).sort((a,b)=>a.l-b.l||a.p-b.p);if(!list.length)return '';return (gn?`<h2>${gn}</h2>`:'')+`<div class="items">${list.map(x=>{
       const e2={...S.eq};if(x.s!=='theme')e2[x.s]=x.id;
       const pic=x.s==='theme'?`<div class="thm" data-skin="${x.id}"><i></i><b></b></div>`:avatarIMG(e2,{},esc(x.en));
       const lock=S.lvl<x.l,own=owns(x.s,x.id),worn=S.eq[x.s]===x.id;
-      return `<button class="item${lock?' lock':''}" data-s="${x.s}" data-id="${x.id}" aria-pressed="${!!(preview&&preview.s===x.s&&preview.id===x.id)}">${pic}<span class="zh">${esc(x.zh)}</span><small>${esc(x.en)}</small><span class="pr">${worn?(x.s==='theme'?'In use':'Wearing'):own?'Owned':lock?'Level '+x.l:'HK$'+x.p}${x.season&&!own?'<span class="tag">½ price</span>':''}</span></button>`}).join('')}</div>`}).join('');
+      return `<button class="item${lock?' lock':''}" data-s="${x.s}" data-id="${x.id}" aria-pressed="${!!(preview&&preview.s===x.s&&preview.id===x.id)}">${pic}<span class="zh">${esc(x.zh)}</span><small>${esc(x.en)}</small><span class="pr">${worn?(x.s==='theme'?'In use':'Wearing'):own?'Owned':x.boss?'Lv '+(BOSS(x.boss)||[])[1]+' boss':x.gear?'Fight gear':lock?'Level '+x.l:'HK$'+x.p}${x.season&&!own?'<span class="tag">½ price</span>':''}</span></button>`}).join('')}</div>`}).join('');
   }
   app.innerHTML=`<div class="scrollv"><section class="shead pad"><div class="hmain">
     <div>${avatarSVG(eq)}</div>
@@ -1409,6 +1432,7 @@ function shop(){
   bindTabs();
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;preview=null;shop()});
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>{preview={s:b.dataset.s,id:b.dataset.id};if(preview.s==='theme'){document.body.dataset.skin=preview.id==='classic'?'':preview.id}shop()});
+  app.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{const wi=SDV_ITEMS.find(x=>x.gear===b.dataset.wear);if(!wi)return;S.eq[wi.s]=S.eq[wi.s]===wi.id?'':wi.id;save();shop()});
   app.querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>{const g=GEAR.find(x=>x[0]===b.dataset.gear);if(!g||S.coins<g[7]||S.lvl<g[6])return;S.coins-=g[7];STAT().spent=(STAT().spent||0)+g[7];BG_().own[g[0]]=1;save();toast(`Bought ${g[1]} (${g[3]})`);shop()});
   app.querySelectorAll('[data-snack]').forEach(b=>b.onclick=()=>{const s=SNACKS.find(x=>x[0]===b.dataset.snack);const bag=BG_().bag;if(!s||S.coins<s[5]||(bag[s[0]]||0)>=9)return;S.coins-=s[5];STAT().spent=(STAT().spent||0)+s[5];bag[s[0]]=(bag[s[0]]||0)+1;save();toast(`Bought ${s[1]} (${s[3]})`);shop()});
   app.querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>{const pu=PU.find(x=>x[0]===b.dataset.pu);if(S.coins<pu[5]||S[pu[0]]>=pu[6])return;S.coins-=pu[5];S[pu[0]]++;save();toast(`Bought: ${pu[1]}`);shop()});
@@ -2053,40 +2077,40 @@ const BOSSES=[
  ['pigeon',2,'公園白鴿','gung1 jyun2 baak6 gaap3','The Park Pigeon','Coo coo',{},'白鴿羽毛髮夾','Pigeon-feather hair clip'],
  ['dimsum',3,'點心車阿姐','dim2 sam1 ce1 aa3 ze2','Dim Sum Trolley Auntie','Trolley rush',{timer:10},'點心印仔咭','Dim sum stamp card'],
  ['orderpad',4,'茶餐廳寫單機','caa4 caan1 teng1 se2 daan1 gei1','The Order Pad','Rush hour',{timer:8},'伙記帽',"Waiter's cap"],
- ['granddad',5,'公園引體阿伯','gung1 jyun2 jan5 tai2 aa3 baak3','Park Pull-up Granddad','Rep counter',{reps:1},'膠拖鞋','Plastic slippers'],
+ ['granddad',5,'公園引體阿伯','gung1 jyun2 jan5 tai2 aa3 baak3','Park Pull-up Granddad','Rep counter',{reps:1},'白背心','White vest'],
  ['tram',6,'猛鬼電車','maang5 gwai2 din6 ce1','The Haunted Tram','Ding ding',{double:1.5},'電車司機帽',"Tram driver's cap"],
  ['minibus',7,'小巴司機','siu2 baa1 si1 gei1','Minibus Driver','落車!',{speed:1},'頸巾','Neck towel'],
  ['typhoon',8,'颱風','toi4 fung1','The Typhoon','Gale',{shuffle:1},'八號風球髮箍','Typhoon-signal headband'],
- ['charsiu',9,'燒味阿姐','siu1 mei6 aa3 ze2','Char Siu Auntie','Chop chop',{timer:7},'袖套','Sleeve covers'],
+ ['charsiu',9,'燒味阿姐','siu1 mei6 aa3 ze2','Char Siu Auntie','Chop chop',{timer:7},'叉燒','Char siu on a hook'],
  ['walledcity',10,'城寨石獅','sing4 zaai6 sek6 si1','Walled City Stone Lion','Maze',{requeue:1},'石獅頸鈴','Stone lion bell collar'],
  ['neon',11,'蘭桂坊保安','laan4 gwai3 fong1 bou2 on1','The LKF Bouncer','Not on the list',{blink:1},'黑超','Bouncer shades'],
  ['lion',12,'醒獅','sing2 si1','The Dancing Lion','Lion dance',{revive:1},'獅毛頸巾','Lion-mane scarf'],
- ['mahjong',13,'麻雀阿姐','maa4 zoek2 aa3 ze2','Mahjong Auntie','Shuffle',{facedown:1},'玉鈪','Jade bangle'],
- ['seadragon',14,'維港海龍','wai4 gong2 hoi2 lung4','Harbour Sea Dragon','Tides',{heal:10},'龍鱗披肩','Dragon-scale cape'],
+ ['mahjong',13,'麻雀阿姐','maa4 zoek2 aa3 ze2','Mahjong Auntie','Shuffle',{facedown:1},'貓眼眼鏡','Cat-eye glasses'],
+ ['seadragon',14,'維港海龍','wai4 gong2 hoi2 lung4','Harbour Sea Dragon','Tides',{heal:10},'小海龍','Pet sea dragon'],
  ['vampire',15,'殭屍','goeng1 si1','The Hopping Vampire','Hold your breath',{noaudio:1,blink:1},'殭屍符','Forehead talisman'],
  ['tofu',16,'臭豆腐','cau3 dau6 fu6','The Stinky Tofu','Stink cloud',{fog:1},'臭豆腐串','Stinky tofu skewer'],
  ['wokchef',17,'大排檔炒鑊師傅','daai6 paai4 dong3 caau2 wok6 si1 fu2','Dai Pai Dong Wok Chef','Wok hei',{double:2},'紅色汗巾','Red sweatband'],
  ['boar',18,'野豬','je5 zyu1','The Wild Boar','Charge',{timer:6},'野豬獠牙頸鏈','Boar-tusk necklace'],
- ['fishmonger',19,'街市魚檔佬','gaai1 si5 jyu4 dong3 lou2','Wet Market Fishmonger','Slippery fish',{shuffle:1,timer:9},'水靴','Yellow wellies'],
+ ['fishmonger',19,'街市魚檔佬','gaai1 si5 jyu4 dong3 lou2','Wet Market Fishmonger','Slippery fish',{shuffle:1,timer:9},'鮮魚','Fresh fish'],
  ['lionrock',20,'獅子山獅身像','si1 zi2 saan1 si1 san1 zoeng6','Lion Rock Sphinx','Rockfall',{rock:1},'行山頭燈','Hiking headlamp'],
  ['taichi',21,'太極師傅','taai3 gik6 si1 fu2','Tai Chi Master','Push hands',{heal:10,requeue:1},'太極扇','Tai chi fan'],
  ['ghostking',22,'大士王','daai6 si6 wong4','The Ghost King','Hungry ghosts',{fog:1,heal:10},'大士王面具','Ghost King mask'],
  ['fengshui',23,'風水師傅','fung1 seoi2 si1 fu2','Feng Shui Master','Bad luck',{random:1},'羅盤','Feng shui compass'],
  ['golddragon',24,'金龍','gam1 lung4','The Golden Dragon',"Dragon's fury",{phases:1},'金龍冠','Golden dragon crown'],
- ['challenger',25,'江湖挑戰者','gong1 wu4 tiu1 zin3 ze2','Underworld Challenger','Wild card',{random:1,timer:8},'黑帶','Black belt']];
+ ['challenger',25,'江湖挑戰者','gong1 wu4 tiu1 zin3 ze2','Underworld Challenger','Wild card',{random:1,timer:8},'黑帶','Black belt headband']];
 const BOSS=id=>BOSSES.find(b=>b[0]===id);
 const bossForLevel=L=>BOSSES.find(b=>b[1]===L)||BOSSES[BOSSES.length-1];
 const bossHP=L=>10*(8+Math.round((L-2)*.5))+(L>25?10*(L-25):0);
 const bossHit=L=>Math.round(12+(L-2)*1.2);
 /* gear, bought with HK$: weapons add damage, armour blocks part of each hit */
 const GEAR=[['chop','筷子','faai3 zi2','Chopsticks','w',.10,1,80],['duster','雞毛掃','gai1 mou4 sou3','Feather duster','w',.20,2,200],['umb','雨遮','jyu5 ze1','Umbrella','w',.30,4,400],['nun','雙節棍','soeng1 zit3 gwan3','Nunchucks','w',.45,6,700],['cleaver','菜刀','coi3 dou1','Cleaver','w',.60,8,1100],['gdao','關刀','gwaan1 dou1','Guan dao','w',.80,11,1800],
- ['blazer','校褸','haau6 lau1','School blazer','a',.10,1,100],['raincoat','雨褸','jyu5 lau1','Raincoat','a',.20,3,300],['iron','鐵布衫','tit3 bou3 saam1','Iron shirt','a',.35,6,800],['bell','金鐘罩','gam1 zung1 zaau3','Golden bell armour','a',.50,10,1600]];
+ ['blazer','校褸','haau6 lau1','School blazer','a',.10,1,100],['raincoat','雨褸','jyu5 lau1','Raincoat','a',.20,3,300],['lamellar','札甲','zaat3 gaap3','Lamellar armour','a',.35,6,800],['helmet','將軍盔','zoeng3 gwan1 kwai1',"General's helmet",'a',.50,10,1600]];
 const SNACKS=[['bolo','菠蘿油','bo1 lo4 jau4','Pineapple bun with butter','Heals 20 HP.',25],['tea','涼茶','loeng4 caa4','Herbal tea','Heals 50 HP.',60],['curry','咖喱魚蛋','gaa3 lei1 jyu4 daan2','Curry fish balls','Double damage for 3 answers.',50],['lemon','凍檸茶','dung3 ning4 caa4','Iced lemon tea','Stops the timer for one question.',30],['amulet','護身符','wu6 san1 fu4','Amulet','Blocks the next hit.',45],['laisee','利是','lai6 si6','Red packet','Doubles the HK$ from a fight you win.',40]];
-const BG_=()=>{S.bg=S.bg||{own:{},bag:{},beat:{},tries:{},wk:{}};return S.bg};
+const BG_=()=>{S.bg=S.bg||{own:{},bag:{},beat:{},tries:{},wk:{}};const o=S.bg.own;if(o.iron){o.lamellar=1;delete o.iron}if(o.bell){o.helmet=1;delete o.bell}return S.bg};
 const bestGear=t=>GEAR.filter(g=>g[4]===t&&BG_().own[g[0]]).sort((a,b)=>b[5]-a[5])[0]||null;
 let BOSSDATA=null;const bossData=async()=>BOSSDATA||(BOSSDATA=await getJSON('bosses.json'));
 /* idle animation sequences and particle effects (64px boss space) */
-const BSEQ={tram:{s:[0,1,2,3],fps:10,scroll:[0,76,34]},granddad:{s:[0,1,2,3,3,2,1,0,0,0],fps:6},charsiu:{s:[0,0,0,0,1,2,2,1],fps:10,hit:[2,36,46]},walledcity:{s:[0,0,0,0,1,0,1,0],fps:6},wokchef:{s:[0,1,2,3],fps:8},taichi:{s:[0,1,2],fps:.55},ghostking:{s:[0,0,0,0,0,0,0,1,2,1,2,1,2,1,0],fps:8},challenger:{s:[0,1,0,2],fps:1.6},lion:{s:[0,1],fps:4},seadragon:{s:[0,1,2,3,4,5,6,7],fps:8,scroll:[56,76,14]},golddragon:{fly:1}};
+const BSEQ={tram:{s:[0,1,2,3],fps:10,scroll:[0,76,34]},granddad:{s:[0,1,2,3,3,2,1,0,0,0],fps:6},charsiu:{s:[0,0,0,0,1,2,2,1],fps:10,hit:[2,31,46]},walledcity:{s:[0,0,0,0,1,0,1,0],fps:6},wokchef:{s:[0,1,2,3],fps:8},taichi:{s:[0,1,2],fps:.55},ghostking:{s:[0,0,0,0,0,0,0,1,2,1,2,1,2,1,0],fps:8},challenger:{s:[0,1,0,2],fps:1.6},lion:{s:[0,1],fps:4},seadragon:{s:[0,1,2,3,4,5,6,7],fps:8,scroll:[56,76,14]},golddragon:{fly:1}};
 const BFX={
  pigeon:{bob:1,per:1.6,p:[{t:'drift',a:[18,28,46,50],c:['#e4e6ee','#b8bccb'],r:.02}],atk:'#e4e6ee'},
  dimsum:{bob:1,per:1.8,p:[{t:'rise',a:[8,18,56,30],c:['#ffffff','#e6eef6'],r:.35}],atk:'#ffffff'},
@@ -2113,6 +2137,11 @@ const BFX={
  golddragon:{wave:[14,62,1,.18],p:[{t:'drift',a:[-20,0,84,64],c:['#ffd23f','#fff0a0'],r:.2}],atk:'#ffd23f'},
  challenger:{p:[{t:'rain',a:[-24,-8,88,0],c:['#6a6a80','#8a8aa0'],r:.9}],atk:'#e8414a'}};
 let BF=null,bfRAF=0;
+/* thin lines (wires, whiskers, handles, rain) are drawn smooth on a second canvas, off the pixel grid */
+const bfDark=(c,f)=>{const n=parseInt(c.slice(1),16);return `rgb(${(n>>16&255)*f|0},${(n>>8&255)*f|0},${(n&255)*f|0})`};
+function bfStrokes(o,list,map,white){for(const s of list||[]){o.globalAlpha=s.a||1;o.lineCap='round';o.lineJoin='round';
+  const path=()=>{o.beginPath();s.p.forEach(([x,y],i)=>{const [X,Y]=map(x,y);i?o.lineTo(X,Y):o.moveTo(X,Y)})};
+  path();o.strokeStyle=white?'#ffffff':bfDark(s.c,.45);o.lineWidth=s.w+.7;o.stroke();if(!white){path();o.strokeStyle=s.c;o.lineWidth=s.w;o.stroke()}}o.globalAlpha=1}
 function bfStop(){if(bfRAF)cancelAnimationFrame(bfRAF);bfRAF=0;if(BF&&BF.tmr)clearInterval(BF.tmr);BF=null}
 const bfImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
 async function bfLoad(id){const D=await bossData();const b=D.find(x=>x.id===id);const [bg,st]=await Promise.all([bfImg(b.bg),bfImg(b.strip)]);
@@ -2143,7 +2172,7 @@ async function startBoss(kind,id,carry){
 }
 function bfScreen(){const R=BF.R,w=bestGear('w'),a=bestGear('a');
   app.innerHTML=`<div class="bf" id="bf">
-  <section class="bfa" id="bfa"><canvas id="bfc" width="112" height="76"></canvas>
+  <section class="bfa" id="bfa"><canvas id="bfc" width="112" height="76"></canvas><canvas id="bfv" aria-hidden="true"></canvas>
     <div class="bfh"><button id="bfx" aria-label="Leave the fight">×</button><div><div class="bfn"><span class="zh">${esc(R[2])}</span><small>${BF.kind==='weekly'?'Weekly boss':BF.rush?`Boss Rush ${BF.rush.i+1} / ${BF.rush.list.length}`:'Lv '+BF.L} · ${esc(R[4])}</small></div><div class="bfhp"><span id="bfhpn"></span><div class="bfbar"><i id="bfhpb"></i></div></div></div><span></span></div>
     <div class="bfsp" id="bfsp"></div><div class="bfban" id="bfban"><b><span class="zh">${esc(R[2])}</span><small>${esc(R[3])} · ${esc(R[4])}</small></b></div></section>
   <section class="bfq" id="bfq"><div class="bfk" id="bfk"></div><div class="bfp" id="bfp"></div><div class="bfj" id="bfj"></div><div class="bfrow" id="bfrow"></div><div class="bftm" id="bftm"></div></section>
@@ -2247,8 +2276,10 @@ function bfWin(){const b=BF.A.b,c=BF.A.fr[BF.fi||0],d=c.getContext('2d').getImag
   if(BF.kind==='weekly'){bg.wk[weekStart(today())]=1;st.weekly=(st.weekly||0)+1;const k=dayKey(today());S.days[k]=(S.days[k]||0)+50}
   save();const kind=BF.kind,L=BF.L;
   setTimeout(()=>{const e=document.getElementById('bfend');if(!e)return;
-    if(kind==='level'){bfStop();sess=null;levelUp(`You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.`,`<span>+HK$${loot} loot</span>${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}`);return}
-    e.innerHTML=`<div><h2><span class="zh">擊敗！</span> Defeated</h2><p>You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.</p><div class="rew"><span>+HK$${loot}</span>${kind==='weekly'?'<span>+50 XP</span>':''}${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}</div><button class="go" id="bfdone">Done</button></div>`;e.classList.add('on');
+    const pz=SDV_ITEMS.find(x=>x.boss===R[0]),wearB=first&&pz?`<button class="claim" id="wearpz" style="display:block;margin:8px auto 0">Wear the ${esc(R[8].toLowerCase())}</button>`:'';
+    const bindW=()=>{const w=document.getElementById('wearpz');if(w)w.onclick=()=>{S.eq[pz.s]=pz.id;save();w.textContent='Wearing it';w.disabled=true}};
+    if(kind==='level'){bfStop();sess=null;levelUp(`You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.`,`<span>+HK$${loot} loot</span>${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}`,wearB);bindW();return}
+    e.innerHTML=`<div><h2><span class="zh">擊敗！</span> Defeated</h2><p>You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.</p><div class="rew"><span>+HK$${loot}</span>${kind==='weekly'?'<span>+50 XP</span>':''}${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}</div>${wearB}<button class="go" id="bfdone">Done</button></div>`;e.classList.add('on');bindW();
     document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}},1700)}
 function bfRushEnd(won,total,clear){const bg=BG_(),st=STAT();const loot=20*won+(clear?100:0);S.coins+=loot;bg.rushBest=Math.max(bg.rushBest||0,won);if(clear&&total>=5)st.rush=(st.rush||0)+1;save();
   const e=document.getElementById('bfend');if(!e){show();return}
@@ -2267,6 +2298,10 @@ function bfSpawn(fx,ox){for(const p of fx.p||[]){let n=p.r;while(n>0){if(Math.ra
    if(p.t==='spark')BF.parts.push({x,y,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.8,g:.04,c,l:14+Math.random()*12})}}n--}}}
 function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('bfc');if(!cv){bfRAF=0;return}
   const ctx=cv.getContext('2d'),W=112,H=76,OY=12,t=Math.max(0,(now-BF.t0)/1000),A=BF.A,b=A.b,fx=BFX[b.id]||{},sq=BSEQ[b.id]||{},an=BF.anim;ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
+  const vc=document.getElementById('bfv'),dpr=Math.min(3,window.devicePixelRatio||1),cw=vc.clientWidth,ch=vc.clientHeight;
+  if(vc.width!==Math.round(cw*dpr)||vc.height!==Math.round(ch*dpr)){vc.width=Math.round(cw*dpr);vc.height=Math.round(ch*dpr)}
+  const o=vc.getContext('2d'),vs=Math.max(cw/W,ch/H)*dpr;o.setTransform(1,0,0,1,0,0);o.clearRect(0,0,vc.width,vc.height);o.setTransform(vs,0,0,vs,(vc.width-W*vs)/2,(vc.height-H*vs)/2);
+  if(b.bgstk&&!sq.scroll)bfStrokes(o,b.bgstk,(x,y)=>[x,y]);
   if(sq.scroll){const [y0,y1,sp]=sq.scroll,off=Math.floor((t*sp)%W);
     if(y0>0)ctx.drawImage(A.bg,0,0,W,y0,0,0,W,y0);
     if(W-off>0)ctx.drawImage(A.bg,0,y0,W-off,y1-y0,off,y0,W-off,y1-y0);if(off>0)ctx.drawImage(A.bg,W-off,y0,off,y1-y0,0,y0,off,y1-y0);
@@ -2293,6 +2328,7 @@ function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('b
     else ctx.drawImage(src,X,Y);ctx.restore();ctx.globalAlpha=1};
   if(!(BF.dead&&BF.hp<=0)){
     draw(an.hit>9?bfSil(A,fi,'#ffffff'):A.fr[fi]);
+    if(b.stk){const X=OX+dx,Y=BY+dy+OY,cxs=X+b.w/2,cys=Y+b.h/2;bfStrokes(o,b.stk[fi%b.stk.length],(x,y)=>{let px=flip?X+b.w-x:X+x,py=Y+y;if(sc!==1){px=cxs+(px-cxs)*sc;py=cys+(py-cys)*sc}return [px,py]},an.hit>9)}
     if(BF.hp/BF.max<.5&&!BF.dead){draw(bfSil(A,fi,'#ff2030'),.12+.12*Math.sin(t*8));if(Math.random()<.15)BF.parts.push({x:OX+8+Math.random()*(b.w-16),y:BY+10+Math.random()*40,vx:0,vy:-.5,c:'#ff4040',l:20})}
     if(an.special>0){draw(bfSil(A,fi,'#ffd23f'),.25+.25*Math.sin(an.special*.5));an.special--}
     if(fx.glow&&!BF.dead){ctx.globalAlpha=.5+.5*Math.sin(t*3);ctx.fillStyle='#ff3a2a';ctx.fillRect(OX+27,17+BY,1,1);ctx.fillRect(OX+37,17+BY,1,1);ctx.globalAlpha=1}
@@ -2303,7 +2339,7 @@ function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('b
     if(p.delay>0){p.delay--;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);continue}
     if(p.orb){p.ang+=.12;p.l--;const [ox,oy,r]=p.orb;ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.l/20);ctx.fillRect(Math.round(p.bx+ox+Math.cos(p.ang)*r),Math.round(oy+Math.sin(p.ang)*r),1,1);ctx.globalAlpha=1;if(p.l<=0)P.splice(i,1);continue}
     p.vy+=p.g||0;p.x+=p.vx+(p.wob!==undefined?Math.sin(t*3+p.wob)*.15:0);p.y+=p.vy;p.l--;
-    ctx.globalAlpha=Math.max(0,Math.min(1,p.l/20));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);if(p.streak)ctx.fillRect(Math.round(p.x+.4),Math.round(p.y-1),1,1);
+    if(p.streak){o.globalAlpha=.75;o.strokeStyle=p.c;o.lineWidth=.35;o.lineCap='round';o.beginPath();o.moveTo(p.x,p.y+OY);o.lineTo(p.x-p.vx*1.3,p.y+OY-p.vy*1.3);o.stroke();o.globalAlpha=1}else{ctx.globalAlpha=Math.max(0,Math.min(1,p.l/20));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1)}
     ctx.globalAlpha=1;if(p.l<=0||p.y>H||p.x<-4||p.x>W+4)P.splice(i,1)}
   ctx.restore();if(P.length>3000)P.splice(0,P.length-3000);
   bfRAF=requestAnimationFrame(bfFrame)}
@@ -2311,17 +2347,20 @@ function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('b
 async function bossGallery(){const el=document.getElementById('bgal');if(!el)return;let D;try{D=await bossData()}catch(e){el.innerHTML='<p class="foot">Boss pictures could not load.</p>';return}
   const bg=BG_();
   el.innerHTML=BOSSES.map(R=>{const beat=!!bg.beat[R[0]],seen=beat||S.lvl+1>=R[1];return `<div class="bgc${beat?' beat':''}"><canvas data-b="${R[0]}" width="64" height="64" class="${seen?'':'locked'}"></canvas><b>${seen?`<span class="zh">${esc(R[2])}</span>`:'？'}</b><small>Lv ${R[1]}${beat?' · beaten':''}</small>${beat?`<small class="drop">${esc(R[8])}</small><button data-rm="${R[0]}">Rematch</button>`:''}</div>`}).join('');
-  for(const c of el.querySelectorAll('canvas')){const b=D.find(x=>x.id===c.dataset.b);if(!b)continue;const [bgi,st]=await Promise.all([bfImg(b.bg),bfImg(b.strip)]);const x=c.getContext('2d');x.imageSmoothingEnabled=false;
-    x.drawImage(bgi,24,12,64,64,0,0,64,64);const s=64/Math.max(b.w,b.h)*(b.w>64?1:1);x.drawImage(st,0,0,b.w,b.h,b.w>64?0:b.ax-24,b.ay-12,b.w>64?64:b.w,b.w>64?Math.round(64*b.h/b.w):b.h)}
+  for(const c of el.querySelectorAll('canvas')){const b=D.find(x=>x.id===c.dataset.b);if(!b)continue;const [bgi,st]=await Promise.all([bfImg(b.bg),bfImg(b.strip)]);
+    c.width=c.height=256;const x=c.getContext('2d'),K=4;x.imageSmoothingEnabled=false;
+    x.drawImage(bgi,24,12,64,64,0,0,256,256);x.setTransform(K,0,0,K,-24*K,-12*K);if(b.bgstk&&!(BSEQ[b.id]||{}).scroll)bfStrokes(x,b.bgstk,(a,c2)=>[a,c2]);x.setTransform(1,0,0,1,0,0);
+    const s=b.w>64?64/b.w:1,ox=b.w>64?24:b.ax,oy=b.ay;x.drawImage(st,0,0,b.w,b.h,(ox-24)*K,(oy-12)*K,b.w*s*K,b.h*s*K);
+    if(b.stk){x.setTransform(K*s,0,0,K*s,(ox-24)*K,(oy-12)*K);bfStrokes(x,b.stk[0],(a,c2)=>[a,c2]);x.setTransform(1,0,0,1,0,0)}}
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>startBoss('rematch',b.dataset.rm))}
 
-function levelUp(msg,extra){
+function levelUp(msg,extra,below){
   const old=titleFor(S.lvl);S.lvl++;const L=S.lvl,nt=titleFor(L),coins=50+10*L;
   S.coins+=coins;S.hints+=2;S.chances+=1;let fz=false;if(L%3===0&&S.freezes<3){S.freezes++;fz=true}
   save();
   const its=ITEMS.filter(x=>x.l===L&&x.p>0),gear=GEAR.filter(g=>g[6]===L);
   app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>Level ${L}!</h1><p>${msg||''}${nt!==old?` New title: <span class="zh" style="font-size:22px;color:var(--accent)">${esc(nt[1])}</span> ${esc(nt[2])}, ${esc(nt[3])}`:''}</p>
-  <div class="rew"><span>+HK$${coins}</span><span>+2 hints</span><span>+1 second chance</span>${fz?'<span>+1 streak freeze</span>':''}${extra||''}</div>
+  <div class="rew"><span>+HK$${coins}</span><span>+2 hints</span><span>+1 second chance</span>${fz?'<span>+1 streak freeze</span>':''}${extra||''}</div>${below||''}
   ${its.length||gear.length?`<p><b>New in the shop:</b> ${its.concat(gear.map(g=>({zh:g[1],en:g[3]}))).map(x=>`<span class="zh">${esc(x.zh)}</span> ${esc(x.en)}`).join(', ')}</p>`:''}
   </div><div class="dock pad"><div class="row2"><button class="go sec" id="toshop">Visit the shop</button><button class="go" id="home">Done</button></div></div>`;
   sess=null;document.getElementById('toshop').onclick=()=>{tab='shop';show()};document.getElementById('home').onclick=show;
@@ -2360,7 +2399,7 @@ addEventListener('keydown',e=>{
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
 async function start(hd){
   loadLocal();try{const td=today(),ks=Object.keys(S.days).map(Number).filter(k=>k<td&&S.days[k]>0);if(ks.length&&!S.days[td]&&td-Math.max(...ks)>=7)STAT().back=1}catch(e){}
-  try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
+  try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{AVX=await getJSON('avx.json');Object.values(AVX).forEach(x=>{if(x.img){const i=new Image();i.src=x.img;AVXI[x.img]=i}})}catch(e){AVX={}}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
   catch(e){document.getElementById('loadmsg').textContent='Could not load the word list. Reload to try again.';return}
   V.forEach(v=>{byN.set(v.n,v);dict.add(v.t)});G.forEach(g=>g.k=hash(g.p));
   findVoice();
