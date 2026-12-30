@@ -323,7 +323,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .bfnone{color:#b8a9c8;align-self:center}
 .bfend{position:absolute;inset:0;display:none;place-items:center;background:#000a;z-index:5}.bfend.on{display:grid}
 .bfend>div{background:#241a30;border:2px solid #e8b84a;border-radius:16px;padding:20px;width:min(86%,340px);text-align:center;display:grid;gap:10px}
-.bfend h2{margin:0;font-size:26px}.bfend p{margin:0;color:#b8a9c8}
+.bfend h2{margin:0;font-size:26px}.bfend .rew{margin:4px 0}.bfend .rew span{background:#3e3050;color:#f6efe4}.bfend p{margin:0;color:#b8a9c8}
 .bgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
 .bgc{background:var(--card);border-radius:14px;padding:8px;text-align:center;display:grid;gap:3px;border:2px solid transparent}
 .bgc.beat{border-color:var(--gold)}.bgc canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;background:#000}
@@ -332,6 +332,14 @@ h2{font-size:18px;margin:22px 0 10px}
 .gear .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .gear .row small{display:block;color:var(--mute)}.gear .row button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--gold);color:#221500;font-weight:800}.gear .row button:disabled{opacity:.45}
 @media (prefers-reduced-motion:reduce){.bf.shake,.bfpop,.bfban,.bfsp.on,.bfans.blink .opt{animation-duration:.01s}}
+.ob .obl{display:grid;gap:10px;text-align:left;margin:16px 0}.ob .obl div{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:10px 12px}
+.ob .obl b{font-family:inherit;font-size:24px;color:var(--accent);text-align:center}.obprev{width:132px;margin:0 auto}.obprev svg,.obprev img{width:100%;height:auto;display:block}
+.obav h1{text-align:center}.obav h3{margin:14px 0 6px;font-size:15px}.obskip{margin:14px auto 0;color:var(--mute);text-decoration:underline;min-height:44px;font-weight:600}
+.jpl h1{font-size:26px;margin:4px 0 10px}.jpl p{font-size:16px;margin:8px 0}.jpl .jptab,.jpl .jptones,.jpl .jpbig,.jpl .jpchart{flex:none}.jpbig{display:grid;justify-items:center;gap:2px;background:var(--card);border-radius:16px;padding:14px;margin:12px 0}.jpbig .zh{font-size:48px;font-weight:900}.jpbig span:nth-child(2){font-size:22px;font-weight:800;color:var(--accent)}.jpbig small{color:var(--mute)}
+.jptab{display:grid;gap:8px}.jptab div{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:8px 10px}.jptab b{font-size:18px;color:var(--accent)}.jptab span{font-size:14px}
+.jptab .say,.jptones .say{margin:0;white-space:nowrap}.jpchart{width:100%;max-width:420px;height:auto;aspect-ratio:300/130;display:block;margin:8px auto;color:inherit}
+.jptones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.jptones .say{display:grid;grid-template-columns:auto 1fr;column-gap:8px;text-align:left;align-items:center;padding:8px 10px;border-radius:12px}.jptones b{grid-row:span 2;font-size:22px;color:var(--accent)}.jptones small{grid-column:2;color:var(--mute);font-size:12px;white-space:normal}
+.opts.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style>
 </head>
 <body>
@@ -383,6 +391,7 @@ const earnedLevel=()=>{let L=1;const x=totalXP();while(xpFor(L+1)<=x)L++;return 
 const TITLES=[[1,'新手','san1 sau2','newcomer'],[2,'學徒','hok6 tou4','apprentice'],[3,'學生','hok6 saang1','student'],[4,'街坊','gaai1 fong1','neighbour'],[5,'熟客','suk6 haak3','regular'],[6,'熟手','suk6 sau2','old hand'],[8,'老友記','lou5 jau5 gei3','old pal'],[10,'本地人','bun2 dei6 jan4','local'],[12,'高手','gou1 sau2','expert'],[15,'老師','lou5 si1','teacher'],[20,'師傅','si1 fu2','master'],[25,'宗師','zung1 si1','grandmaster']];
 const titleFor=L=>TITLES.filter(t=>t[0]<=L).pop();
 const MODES=[
+  {id:'jp',lvl:1,zh:'粵拼',name:'Intro to Jyutping',d:'How to read the spelling and the six tones'},
   {id:'stories',lvl:1,zh:'故事',name:'Stories',d:'Graded readers with tap-to-translate'},
   {id:'cards',lvl:1,zh:'字卡',name:'Flashcards',d:'Flip cards and rate them'},
   {id:'listen',lvl:3,zh:'聽力',name:'Listening round',d:'10 words by ear'},
@@ -929,6 +938,7 @@ async function flush(){
   try{await docRef.set(JSON.parse(JSON.stringify(S)))}catch(e){dirty=true}
   saving=false;if(dirty)setTimeout(flush,1500);
 }
+let conP=null;const connectOnce=()=>conP||(conP=connect());
 async function connect(){
   try{
     const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -1089,7 +1099,7 @@ function applyFreezes(){
 }
 
 /* ---------- shell: tabs ---------- */
-function show(){bfStop();if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
+function show(){bfStop();if(!S.onb&&!needsOnb())S.onb=1;if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
 const tabsHTML=()=>`<nav class="tabs" aria-label="Sections">${[['home','學','Learn'],['map','圖','Map'],['shop','買','Shop'],['words','獎','Awards']].map(([id,z,n])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="zh">${z}</span>${n}</button>`).join('')}</nav>`;
 function bindTabs(){app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;preview=null;show()})}
 const coinsHTML=()=>`<span class="coins">HK$ <b>${S.coins}</b></span>`;
@@ -1115,7 +1125,7 @@ function home(){
         <div class="pills"><span class="pill">${st}-day streak</span><span class="pill">${PUI.freezes} ${S.freezes} freeze${S.freezes===1?'':'s'}</span><span class="pill">Gift in ${7-(st%7)||7} day${(7-(st%7)||7)>1?'s':''}</span></div></div>
     </div>
     <div class="days" aria-label="Last 14 days of practice">${d14.map(([v,f])=>`<i class="${v?'on':f?'fz':''}" style="height:${v?Math.max(25,v/mx*100):f?40:15}%"></i>`).join('')}</div>
-    ${quiz?`<button class="start quiz" id="quiz">Boss fight for level ${L+1}: <span class="zh">${esc(bossForLevel(L+1)[2])}</span></button>`:''}${new Date().getDay()===0&&!BG_().wk[weekStart(t)]&&learned>=8?`<button class="start quiz" id="wboss">Sunday boss: fight your due words</button>`:''}
+    ${quiz?`<button class="start quiz" id="quiz">Boss fight for level ${L+1}: <span class="zh">${esc(bossForLevel(L+1)[2])}</span></button>`:''}${(S.jp==='no'||S.jp==='some')&&!S.jpDone?`<button class="start quiz" id="jpi">New to Jyutping? Take the 5-minute intro</button>`:''}${new Date().getDay()===0&&!BG_().wk[weekStart(t)]&&learned>=8?`<button class="start quiz" id="wboss">Sunday boss: fight your due words</button>`:''}
     <button class="start" id="go">${doneToday?'Practise more':'Start lesson'}</button>
     <p class="plan">${doneToday?'A bonus round of 10 weaker words plus a little new material.':esc(bits||'Nothing due. Start to learn new words.')+(total?` · about ${Math.max(2,Math.round(total*.25))} min`:'')}</p>
   </section>
@@ -1133,6 +1143,7 @@ function home(){
     <div class="row"><span>Weekly goal</span><div class="seg" id="goal">${[500,1000,1500].map(n=>`<button aria-pressed="${S.set.goal===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
     <div class="row"><span>Show simplified</span><div class="seg" id="simp"><button aria-pressed="${!S.set.simp}" data-v="0">Off</button><button aria-pressed="${S.set.simp}" data-v="1">On</button></div></div>
     <div class="row"><span>Audio${voice?'':' (no Cantonese voice found)'}</span><div class="seg" id="audio"><button aria-pressed="${!S.set.audio}" data-v="0">Off</button><button aria-pressed="${S.set.audio}" data-v="1">On</button></div></div>
+    <div class="row"><span>Placement test${S.place?` (last: ${esc(OB_BANDS[S.place.band][2])})`:''}</span><div class="seg"><button id="replace">Take it again</button></div></div>
     <p class="foot">${V.length} words and ${G.length} grammar patterns. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
     <h2>Backup</h2>
     <p class="foot" style="text-align:left;margin-top:0">Move your progress to another copy of the app, or keep a safe copy.</p>
@@ -1143,12 +1154,13 @@ function home(){
   bindTabs();
   document.getElementById('edit').onclick=()=>{tab='shop';show()};
   document.getElementById('go').onclick=()=>{sess=buildSession(doneToday||!total);if(!sess.q.length){show();return}render()};
-  const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
+  const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const jpb=document.getElementById('jpi');if(jpb)jpb.onclick=()=>jpIntro(0);const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
   const cb=document.getElementById('claim');if(cb)cb.onclick=()=>{S.weeks[wk]=1;S.coins+=50;S.hints++;save();toast('Weekly goal reward: HK$50 and a hint');show()};
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
   const mc=document.getElementById('mapcta');if(mc)mc.onclick=()=>{tab='map';show()};
   const seg=(id,f)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();show()};
   const bkStr=()=>JSON.stringify({app:'daily-cantonese',when:new Date().toISOString(),S});
+  {const rp=document.getElementById('replace');if(rp)rp.onclick=()=>{OB=null;onboard('level')}}
   document.getElementById('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bkStr());toast('Backup copied. Paste it into the other app under Backup › Restore')}catch(e){const b=document.getElementById('bkbox');b.hidden=false;const ta=document.getElementById('bktxt');ta.value=bkStr();ta.select();toast('Select all and copy the text in the box')}};
   if(document.getElementById('bkfile'))document.getElementById('bkfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkStr()],{type:'application/json'}));a.download='daily-cantonese-backup-'+dayKey(today())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('Could not save a file here. Use Copy backup instead')}};
   document.getElementById('bkrest').onclick=()=>{const b=document.getElementById('bkbox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('bktxt').value=''};
@@ -1422,7 +1434,7 @@ function awardsList(strong){
    ['f100','k','🃏','Card shark','100 flashcard reviews',fc,100,60],['f1000','k','🎴','Deck master','1,000 flashcard reviews',fc,1000,250],['test','k','🚀','Test pilot','Pass a district test-out',st.test||0,1,60],
    ['r1','k','📖','Bookworm','Read a story',reads,1,30],['r10','k','📚','Library card','Read 10 stories',reads,10,120],
    ['shop10','y','🛍️','Shopper','Own 10 shop items',items,10,60],['th10','y','🎨','Theme collector','Own 10 themes',themes,10,100],['fest','y','🏮','In the spirit','Use a festival theme in season',st.fest||0,1,50],['dress','y','👗','Dressed to impress','Wear a hat, top, accessory and earrings',dressed,1,40],['spend','y','💰','Big spender','Spend HK$2,000 in the shop',st.spent||0,2000,100]];
-  {const beat=Object.keys(BG_().beat).length;L.push(['b1','b','⚔️','First blood','Beat your first boss',beat,1,40],['untouch','b','🛡️','Untouchable','Beat a boss without losing any HP',st.untouch||0,1,80],['onehit','b','⚡','One-hit wonder','Beat a boss on your first try',st.firsttry||0,1,60],['slayer','b','💀','Boss slayer','Beat 10 different bosses',beat,10,150],['allboss','b','👑','Boss of bosses','Beat all 24 bosses',beat,24,400],['weekly','b','📅','Sunday warrior','Beat a Sunday boss',st.weekly||0,1,60],['gear','b','🗡️','Armed and ready','Own a weapon and armour',bestGear('w')&&bestGear('a')?1:0,1,40])}
+  {const beat=Object.keys(BG_().beat).length;L.push(['b1','b','⚔️','First blood','Beat your first boss',beat,1,40],['untouch','b','🛡️','Untouchable','Beat a boss without losing any HP',st.untouch||0,1,80],['onehit','b','⚡','One-hit wonder','Beat a boss on your first try',st.firsttry||0,1,60],['slayer','b','💀','Boss slayer','Beat 10 different bosses',beat,10,150],['allboss','b','👑','Boss of bosses','Beat all 24 bosses',beat,24,400],['weekly','b','📅','Sunday warrior','Beat a Sunday boss',st.weekly||0,1,60],['rush','b','🔥','Rush hour hero','Clear a Boss Rush of 5 or more bosses',st.rush||0,1,120],['gear','b','🗡️','Armed and ready','Own a weapon and armour',bestGear('w')&&bestGear('a')?1:0,1,40])}
   if(MAP)MAP.districts.forEach(d=>{const b=DIST_BADGE[d.id]||['📍',d.en];const tp=d.topics||[];const done=isOpen(d.id)?tp.filter(tDone).length:0;L.push(['dist-'+d.id,'d',b[0],b[1],`${d.zh} ${d.en}: finish every topic`,done,Math.max(1,tp.length),50])});
   return L}
 const AWG={m:'Milestones',b:'Bosses',d:'Districts',k:'Skills',h:'Habits',y:'Style'};
@@ -1441,6 +1453,7 @@ function words(){
   <section class="pad">
     <h2>Boss gallery <small class="awc">${Object.keys(BG_().beat).length} / ${BOSSES.length}</small></h2>
     <p class="foot" style="text-align:left;margin-top:0">Each boss guards a level. Beaten bosses give up their prize and can be fought again for a smaller reward.</p>
+    ${Object.keys(BG_().beat).length>=2?`<button class="go" id="rush" style="margin-bottom:12px">Boss Rush: fight all ${Object.keys(BG_().beat).length} beaten bosses in a row${BG_().rushBest?` · best ${BG_().rushBest}`:''}</button>`:'<p class="foot" style="text-align:left">Beat 2 bosses to unlock Boss Rush: every boss you have beaten, back to back.</p>'}
     <div class="bgal" id="bgal"></div>
     ${Object.entries(AWG).map(([g,gn])=>{const list=aw.filter(a=>a[1]===g);return `<h2>${gn} <small class="awc">${list.filter(a=>a[5]>=a[6]).length} / ${list.length}</small></h2><div class="awg">${list.map(([id,gg,ic,n,d,v,goal,rw])=>{const ok=v>=goal;return `<div class="aw${ok?' got':''}"><span class="ic">${ic}</span><b>${n}</b><small>${d}</small>${ok?'<em>Earned</em>':`<span class="pb"><i style="width:${Math.min(100,v/goal*100)}%"></i></span><em>${Math.min(v,goal)} / ${goal} · HK$${rw}</em>`}</div>`}).join('')}</div>`}).join('')}
     <h2>Stickers</h2>
@@ -1452,7 +1465,7 @@ function words(){
   </section></div>${tabsHTML()}`;
   bindTabs();
   app.querySelectorAll('.stkr').forEach(b=>b.onclick=()=>{const v=byN.get(+b.dataset.n);if(!v)return;toast(`${v.t} · ${v.j} · ${v.e}`);if(canSpeak())speak(v.t);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
-  S.stkSeen=strong.map(v=>v.n);save();bossGallery();
+  S.stkSeen=strong.map(v=>v.n);save();bossGallery();{const rb=document.getElementById('rush');if(rb)rb.onclick=()=>startBoss('rush',0)}
 }
 
 /* ---------- lesson shell ---------- */
@@ -1658,6 +1671,7 @@ function idiQ(it){
 }
 function startMode(id){
   const m=MODES.find(x=>x.id===id);
+  if(id==='jp')return jpIntro(0);
   if(id==='cards')return flashHome();
   if(id==='stories')return storyList();
   if(id==='idiom')return idiomStart();
@@ -1876,6 +1890,135 @@ function sprintEnd(){
   document.getElementById('again').onclick=sprintStart;document.getElementById('home').onclick=show;
 }
 
+/* ---------- Intro to Jyutping: a short lesson on reading the spelling and the six tones ---------- */
+const JP_TONES=[[1,'詩','si1','poem',[5,5],'high and level'],[2,'史','si2','history',[3,5],'rises from mid to high'],[3,'試','si3','to try',[3,3],'mid and level'],[4,'時','si4','time',[2,1],'falls low'],[5,'市','si5','market',[2,3],'rises from low'],[6,'事','si6','matter',[2,2],'low and level']];
+function jpChart(){const W=300,H=130,x0=40,cw=(W-x0-6)/6,y=p=>H-14-(p-1)*24;
+  return `<svg class="jpchart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pitch of the six tones">${[1,2,3,4,5].map(p=>`<line x1="${x0}" x2="${W-4}" y1="${y(p)}" y2="${y(p)}" stroke="currentColor" stroke-opacity=".15"/>`).join('')}
+  <text x="2" y="${y(5)+4}" font-size="11" fill="currentColor" opacity=".6">high</text><text x="2" y="${y(1)+4}" font-size="11" fill="currentColor" opacity=".6">low</text>
+  ${JP_TONES.map(([n,, , ,[a,b]],i)=>{const xa=x0+i*cw+8,xb=x0+(i+1)*cw-8;return `<line x1="${xa}" y1="${y(a)}" x2="${xb}" y2="${y(b)}" stroke="var(--accent)" stroke-width="5" stroke-linecap="round"/><text x="${(xa+xb)/2}" y="${H-1}" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">${n}</text>`}).join('')}</svg>`}
+const JP_TEACH=[
+ ()=>`<h1>What is Jyutping?</h1><p>Jyutping (<span class="zh">粵拼</span> jyut6 ping3) spells Cantonese sounds with letters, then adds a number for the tone.</p>
+  <div class="jpbig"><span class="zh">你好</span><span>nei5 hou2</span><small>hello</small></div>
+  <p>Each syllable is a start sound, the rest of the sound, and a tone number from 1 to 6: <b>n</b> + <b>ei</b> + <b>5</b>.</p>`,
+ ()=>`<h1>Letters that surprise English speakers</h1><div class="jptab">${[['j','the y in “yes”','一','jat1','one'],['z','between the ds in “beds” and a soft j','早','zou2','early'],['c','the ts in “cats”, with a puff of air','茶','caa4','tea'],['ng','the ng in “sing”, at the start of a word','我','ngo5','I, me'],['gw','g with rounded lips, like “Gw”','廣','gwong2','wide'],['b d g','softer than English, no puff of air','爸','baa1','dad'],['p t k','with a puff of air','怕','paa3','afraid']].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span><button class="say" data-say="${r[2]}"><span class="zh">${r[2]}</span> ${r[3]}</button></div>`).join('')}</div>`,
+ ()=>`<h1>Vowels and endings</h1><div class="jptab">${[['aa','long “ah”','三','saam1','three'],['a','short “uh”','心','sam1','heart'],['eo','like “ur”, with rounded lips','水','seoi2','water'],['oe','like the “eu” in French “peur”','香','hoeng1','fragrant'],['yu','“ee” with rounded lips, like German ü','魚','jyu4','fish'],['-p -t -k','stop the sound without letting the air out','十','sap6','ten']].map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span><button class="say" data-say="${r[2]}"><span class="zh">${r[2]}</span> ${r[3]}</button></div>`).join('')}</div>`,
+ ()=>`<h1>The six tones</h1><p>The number is the pitch. Same letters, different tone, different word.</p>${jpChart()}
+  <div class="jptones">${JP_TONES.map(([n,z,j,e,,d])=>`<button class="say" data-say="${z}"><b>${n}</b><span class="zh">${z}</span> ${j}<small>${e} · ${d}</small></button>`).join('')}</div>`,
+ ()=>`<h1>Why tones matter</h1><div class="jptab">${[['maa1','high and level','媽','mum'],['maa4','falls low','麻','numb'],['maa5','rises from low','馬','horse'],['maa6','low and level','罵','to scold']].map(r=>`<div><b>${r[0]}</b><span>${r[1]} · ${r[3]}</span><button class="say" data-say="${r[2]}"><span class="zh">${r[2]}</span></button></div>`).join('')}</div>
+  <p>Syllables ending in p, t or k only use tones 1, 3 and 6, and they are short: <span class="zh">一</span> jat1, <span class="zh">八</span> baat3, <span class="zh">六</span> luk6.</p><p>Now a quick check.</p>`];
+function jpQuestions(){const q=[
+ ['Which letter sounds like the y in “yes”?',['j','y','i','z'],'j','In Jyutping, j is the y sound: 一 jat1.'],
+ ['茶 (tea) sounds like “chah”. How is it spelled?',['caa4','chaa4','tsaa4','ca4'],'caa4','c is the ts/ch sound, and aa is the long “ah”.'],
+ ['三 (three) has a long “ah”. Which spelling is right?',['saam1','sam1','sahm1','saem1'],'saam1','Double aa is the long “ah”. sam1 is 心, heart.'],
+ ['Which tone stays high and level?',['Tone 1','Tone 2','Tone 3','Tone 4'],'Tone 1','Tone 1 is the highest, and it stays flat.'],
+ ['我 (I, me) is ngo5. What does tone 5 do?',['Rises from low','Falls low','Stays high','Stays mid'],'Rises from low','Tone 5 starts low and rises a little.'],
+ ['Which tone falls low?',['Tone 4','Tone 1','Tone 2','Tone 5'],'Tone 4','Tone 4 drops to the bottom of your voice.'],
+ ['水 (water). Which spelling is right?',['seoi2','sui2','shui2','seui2'],'seoi2','eo is the rounded “ur” sound, and tone 2 rises.'],
+ ['Which one means “mum”?',['maa1','maa4','maa5','maa6'],'maa1','媽 maa1 is high and level. 馬 maa5 is a horse.']];
+  if(canSpeak())for(let i=0;i<2;i++){const t=pick(JP_TONES);q.push(['Listen. Which tone is it?',['1','2','3','4','5','6'],String(t[0]),`That was ${t[1]} ${t[2]}, ${t[3]}: ${t[5]}.`,t[1]])}
+  return q}
+let JPL=null;
+function jpIntro(step){if(step===0)JPL={i:0,q:jpQuestions(),qi:0,right:0};sess={mode:'jp'};
+  if(JPL.i<JP_TEACH.length){const pct=JPL.i/(JP_TEACH.length+JPL.q.length)*100;
+    app.innerHTML=`<div class="top pad"><button class="x" id="quit" aria-label="Leave">×</button><div class="bar"><i style="width:${pct}%"></i></div></div><div class="stage pad jpl">${JP_TEACH[JPL.i]()}</div>
+    <div class="dock pad"><div class="row2">${JPL.i?'<button class="go sec" id="back">Back</button>':''}<button class="go" id="next">${JPL.i===JP_TEACH.length-1?'Start the check':'Next'}</button></div></div>`;
+    bindSay();document.getElementById('quit').onclick=()=>{sess=null;show()};
+    const bk=document.getElementById('back');if(bk)bk.onclick=()=>{JPL.i--;jpIntro(1)};
+    document.getElementById('next').onclick=()=>{JPL.i++;jpIntro(1)};return}
+  const k=JPL.qi,q=JPL.q[k];if(!q)return jpDone();
+  const pct=(JPL.i+k)/(JP_TEACH.length+JPL.q.length)*100,opts=q[4]?q[1]:shuf(q[1]);
+  app.innerHTML=`<div class="top pad"><button class="x" id="quit" aria-label="Leave">×</button><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="stage pad"><div class="krow"><div class="kind">Jyutping check</div></div><p class="q">${esc(q[0])}</p>${q[4]?sayBtn(q[4],true):''}
+  <div class="opts ${opts.length>4?'g3':'g2'}">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div></div><div class="dock pad" id="dock"></div>`;
+  bindSay();if(q[4])setTimeout(()=>speak(q[4]),250);document.getElementById('quit').onclick=()=>{sess=null;show()};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.i]===q[2];if(ok)JPL.right++;
+    app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===q[2])x.classList.add('right')});if(!ok)b.classList.add('wrong');
+    const d=document.getElementById('dock');d.className='dock pad '+(ok?'ok':'bad');d.innerHTML=`<h3>${ok?pick(['Correct!','好嘢！','啱晒！']):'Not quite'}</h3><p class="ans">${esc(q[3])}</p><button class="go" id="next">Next</button>`;
+    document.getElementById('next').onclick=()=>{JPL.qi++;jpIntro(1)}})}
+function jpDone(){const first=!S.jpDone;S.jpDone=1;let xp=0,co=0;if(first){xp=20;co=20;const k=dayKey(today());S.days[k]=(S.days[k]||0)+xp;S.coins+=co}save();const r=JPL.right,n=JPL.q.length;JPL=null;sess=null;
+  app.innerHTML=`<div class="stage pad done"><div class="big">粵拼</div><h1>Jyutping intro done</h1><p>${r} of ${n} right.${r<n?' You can come back to it any time from Practice.':''}</p>${first?`<div class="rew"><span>+${xp} XP</span><span>+HK$${co}</span></div>`:''}<p>Tap Listen on any word to hear it, and the tone chart is always in this lesson if you need it.</p></div>
+  <div class="dock pad"><button class="go" id="home">Done</button></div>`;document.getElementById('home').onclick=show}
+
+/* ---------- first-run welcome: avatar and placement test ---------- */
+const OB_BANDS=[['新手','san1 sau2','Brand new'],['入門','jap6 mun4','Starter'],['初級','co1 kap1','Elementary'],['中級','zung1 kap1','Intermediate'],['中高級','zung1 gou1 kap1','Upper intermediate'],['高級','gou1 kap1','Advanced']];
+const OB_DEPTHS=[[0,1],[2],[3,4],[5,6],[7,8]];
+let OB=null;
+const needsOnb=()=>!S.onb&&!Object.keys(S.cards||{}).length&&!Object.values(S.days||{}).some(x=>+x>0);
+function mapDepth(){const dep={air:0};let ch=true;while(ch){ch=false;MAP.districts.forEach(d=>{const r=d.route;if(r&&dep[d.id]==null&&dep[r.from]!=null&&dep[r.req]!=null){dep[d.id]=Math.max(dep[r.from],dep[r.req])+1;ch=true}})}return dep}
+function obBands(){const dep=mapDepth();return OB_DEPTHS.map(ds=>MAP.districts.filter(d=>ds.includes(dep[d.id])))}
+function onboard(step){sess={mode:'onb'};OB=OB||{};OB.step=step||'welcome';
+  if(OB.step==='avatar'&&!SDV)OB.step='level';
+  ({welcome:obWelcome,avatar:obAvatar,jyut:obJyut,level:obLevel,test:obAsk,result:obResult})[OB.step]()}
+function obWelcome(){
+  app.innerHTML=`<div class="stage pad done ob"><div class="big">歡迎</div><h1>Welcome to Daily Cantonese</h1><p class="jp">fun1 jing4 · welcome</p>
+  <div class="obl"><div><b>學</b><span>A short lesson each day, with reviews timed so words stick.</span></div><div><b>圖</b><span>Travel round Hong Kong on the map, district by district.</span></div><div><b>打</b><span>Beat a boss to reach each new level, and spend your HK$ in the shop.</span></div></div>
+  <p>First, make your avatar and tell us how much Cantonese you know.</p></div>
+  <div class="dock pad"><button class="go" id="obgo">Let's start</button></div>`;
+  document.getElementById('obgo').onclick=()=>onboard('avatar')}
+let obCat='face';
+function obAvatar(){const M=SDV.menu,e=S.eq;
+  const sw=(k,label,fam)=>{const P=SDV.pal[fam],ix=fam==='eye'?2:SDV.sw[fam];return `<h3>${label}</h3><div class="swg" data-k="${k}">${P.map((c,i)=>`<button aria-pressed="${(e[k]|0)===i+1}" data-v="${i+1}" aria-label="${label} ${i+1}" style="background:${c[ix]}"></button>`).join('')}</div>`};
+  const BASE={skin:e.skin,shape:e.shape,hc:e.hc,ec:e.ec,sc:e.sc,eyes:e.eyes,brow:e.brow,nose:e.nose,mouth:e.mouth,shirt:e.shirt,sleeve:e.sleeve};
+  const th=(k,label,vals,none,crop)=>`<h3>${label}</h3><div class="thg" data-k="${k}">${(none?['']:[]).concat(vals).map(v=>`<button aria-pressed="${(e[k]||'')===v}" data-v="${esc(v)}" aria-label="${label} ${v||'none'}">${avatarIMG({...BASE,bhair:k==='bhair'?v:'',thair:k==='thair'?v:'',[k]:v},{nobg:1,crop:crop||'12 4 40 40'})}${v?'':'<i>None</i>'}</button>`).join('')}</div>`;
+  const cats=[['face','Face'],['hair','Hair'],['eyes','Eyes'],['top','Top']];
+  let body='';
+  if(obCat==='face')body=sw('skin','Skin','skin')+th('shape','Face shape',M.shape);
+  else if(obCat==='hair')body=sw('hc','Hair colour','hair')+th('bhair','Hairstyle',M.bhair,1)+th('thair','Fringe and top',M.thair,1);
+  else if(obCat==='eyes')body=th('eyes','Eyes',M.eye,0,'16 14 32 24')+sw('ec','Eye colour','eye')+th('brow','Eyebrows',M.brow,0,'16 12 32 24')+th('mouth','Mouth',M.mouth,0,'20 22 24 24');
+  else body=th('shirt','Top',M.shirt,0,'0 30 64 34')+sw('sc','Colour','shirt');
+  app.innerHTML=`<div class="stage pad ob obav"><h1>Make your avatar</h1><div class="obprev">${avatarSVG(S.eq)}</div>
+  <div class="chips" role="group" aria-label="Avatar parts">${cats.map(([c,n])=>`<button data-c="${c}" aria-pressed="${obCat===c}">${n}</button>`).join('')}<button id="obrand">Surprise me</button></div>${body}
+  <p class="foot">You can change all of this later in the shop, along with hats, outfits and more.</p></div>
+  <div class="dock pad"><div class="row2"><button class="go sec" id="obback">Back</button><button class="go" id="obgo">Next</button></div></div>`;
+  const y=()=>app.querySelector('.stage').scrollTop;
+  app.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{obCat=b.dataset.c;obAvatar()});
+  app.querySelectorAll('.swg,.thg').forEach(g=>g.onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const k=g.dataset.k,sy=y();S.eq[k]=g.classList.contains('swg')?+b.dataset.v:b.dataset.v;save();obAvatar();app.querySelector('.stage').scrollTop=sy});
+  document.getElementById('obrand').onclick=()=>{const r=a=>a[Math.random()*a.length|0],n=f=>1+(Math.random()*SDV.pal[f].length|0);
+    Object.assign(S.eq,{skin:n('skin'),hc:n('hair'),ec:n('eye'),sc:n('shirt'),shape:r(M.shape),bhair:r(M.bhair),thair:r(M.thair),eyes:r(M.eye),brow:r(M.brow),mouth:r(M.mouth),shirt:r(M.shirt)});save();obAvatar()};
+  document.getElementById('obback').onclick=()=>onboard('welcome');document.getElementById('obgo').onclick=()=>onboard('jyut')}
+function obJyut(){
+  app.innerHTML=`<div class="stage pad done ob"><div class="obprev">${avatarSVG(S.eq)}</div><h1>Can you read Jyutping?</h1><p>Jyutping spells Cantonese with letters and a tone number, like <span class="zh">你好</span> <b>nei5 hou2</b>. The app shows it under every word.</p></div>
+  <div class="dock pad"><div class="row2" style="flex-direction:column"><button class="go" data-jp="yes">Yes, I can read it</button><button class="go sec" data-jp="some">A little</button><button class="go sec" data-jp="no">No, it's new to me</button></div></div>`;
+  app.querySelectorAll('[data-jp]').forEach(b=>b.onclick=()=>{S.jp=b.dataset.jp;save();onboard('level')})}
+function obLevel(){
+  app.innerHTML=`<div class="stage pad done ob"><div class="obprev">${avatarSVG(S.eq)}</div><h1>How much Cantonese do you know?</h1>
+  <p>New learners start at the airport. If you already know some, a short test (2 to 3 minutes) works out where to start, and opens the map districts you already know.</p></div>
+  <div class="dock pad"><div class="row2" style="flex-direction:column"><button class="go" id="obtest">I know some: take the test</button><button class="go sec" id="obnew">I'm brand new</button></div></div>`;
+  document.getElementById('obnew').onclick=()=>{OB.band=0;OB.opened=0;OB.known=0;onboard('result')};
+  document.getElementById('obtest').onclick=()=>{OB.bands=obBands();OB.b=0;OB.qs=obQs(0);OB.qi=0;OB.right=0;OB.n=0;OB.band=0;onboard('test')}}
+/* four questions per band: three core words from its districts and one everyday sentence */
+function obQs(b){const ds=OB.bands[b];if(!ds||!ds.length)return [];
+  const words=shuf([...new Set(ds.flatMap(coreW))]).slice(0,3).map(n=>({w:byN.get(n),ex:Math.random()<.5?'c2e':'e2c'}));
+  const sents=ds.flatMap(d=>d.q||[]);const s=sents.length?pick(sents):null;
+  return shuf(words).concat(s?[{s}]:[])}
+function obAsk(){const q=OB.qs[OB.qi];if(!q)return obNextBand();
+  const total=OB_DEPTHS.length*4,pct=Math.min(100,OB.n/total*100);
+  let prompt,ans,opts,cls='';
+  if(q.s){const others=shuf(MAP.districts.flatMap(d=>d.q||[]).filter(x=>x[2]!==q.s[2])).slice(0,3).map(x=>x[2]);prompt=`<div class="read">${esc(q.s[0])}</div>`;ans=q.s[2];opts=shuf([ans,...others])}
+  else if(q.ex==='c2e'){prompt=wordBlock(q.w);ans=q.w.e;opts=shuf([ans,...distract(q.w,'e')])}
+  else{prompt=`<p class="q">Which one means “${esc(q.w.e)}”?</p>`;ans=q.w.t;opts=shuf([ans,...distract(q.w,'t')]);cls=[...ans].length<=3?'zhopt':'zhs'}
+  app.innerHTML=`<div class="top pad"><button class="x" id="quit" aria-label="Stop the test">×</button><div class="bar"><i style="width:${pct}%"></i></div></div>
+  <div class="stage pad"><div class="krow"><div class="kind">Placement test · ${esc(OB_BANDS[OB.b+1][2])}</div></div>${q.s||q.ex==='c2e'?'<p class="q">What does this mean?</p>':''}${prompt}
+  <div class="opts${opts.every(o=>[...o].length<=6)?' g2':''}">${opts.map((o,i)=>`<button class="opt ${cls}" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+  <button class="obskip" id="obskip">I'm not sure</button></div>`;
+  document.getElementById('quit').onclick=()=>{OB.band=OB.b;onboard('result')};
+  const go=ok=>{OB.n++;if(ok)OB.right++;OB.qi++;setTimeout(obAsk,ok===null?0:550)};
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const ok=opts[+b.dataset.i]===ans;app.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.i]===ans)x.classList.add('right')});if(!ok)b.classList.add('wrong');go(ok)});
+  document.getElementById('obskip').onclick=()=>go(null)}
+function obNextBand(){
+  if(OB.right>=3&&OB.qs.length){OB.band=OB.b+1;OB.b++;if(OB.b<OB.bands.length){OB.qs=obQs(OB.b);OB.qi=0;OB.right=0;return obAsk()}}
+  onboard('result')}
+function obResult(){const band=OB.band||0,tdy=today();let opened=0,known=0;
+  if(!OB.applied){OB.applied=1;
+    (OB.bands||[]).slice(0,band).flat().forEach(d=>{coreW(d).forEach(n=>{MS().cr[n]=1;const c=card(n);if(!c){S.cards['c'+n]=[3,tdy+4,1,0,tdy];known++}else if(c[0]<3){c[0]=3;c[1]=Math.max(c[1],tdy+4)}});gramOf(d).forEach(x=>{if(!S.gram[x.k]||S.gram[x.k][0]<3)S.gram[x.k]=[3,tdy+4]});if(!isOpen(d.id)){MS().own[d.id]=1;opened++}MS().cur=d.id;MS().sel=d.id});
+    if(band>0){S.coins+=100*band}
+    S.place={band,date:tdy};OB.opened=opened;OB.known=known;save()}
+  const B=OB_BANDS[band];
+  app.innerHTML=`<div class="stage pad done ob"><div class="obprev">${avatarSVG(S.eq)}</div><p>Your level</p><h1><span class="zh" style="color:var(--accent)">${esc(B[0])}</span> ${esc(B[2])}</h1><p class="jp">${esc(B[1])}</p>
+  <p>${band===0?'You start at the airport with everyday basics like 我, 你 and 唔該.':`We opened ${OB.opened} map district${OB.opened===1?'':'s'} and marked ${OB.known} words you know. They come back in your reviews over the next few days, so anything you were unsure of gets caught. Here's HK$${100*band} towards your next MTR fare.`}</p>${S.jp&&S.jp!=='yes'?'<p><b>Next:</b> start with the 5-minute Intro to Jyutping on the home screen, so you can read every word.</p>':''}</div>
+  <div class="dock pad"><button class="go" id="obgo">Start learning</button></div>`;
+  document.getElementById('obgo').onclick=()=>{S.onb=1;save();OB=null;sess=null;tab='home';show()}}
+
 /* ---------- boss fights (replace the level-up quiz) ---------- */
 /* roster: [id, level, zh, j, en, special name, special effects, drop zh, drop en] */
 const BOSSES=[
@@ -1949,28 +2092,31 @@ async function bfLoad(id){const D=await bossData();const b=D.find(x=>x.id===id);
   return {b,bg,fr,sil:{}}}
 function bfSil(A,k,col){const key=k+col;if(A.sil[key])return A.sil[key];const im=A.fr[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return A.sil[key]=c}
 /* kind: 'level' (fight for the next level), 'rematch' (gallery), 'weekly' (Sunday boss) */
-async function startBoss(kind,id){
+const rushList=()=>BOSSES.filter(b=>BG_().beat[b[0]]);
+async function startBoss(kind,id,carry){
   const learned=learnedV();
   if(learned.length<8){toast('Learn at least 8 words first: bosses only ask about words you have studied');return}
-  bfStop();const L=kind==='level'?S.lvl+1:kind==='weekly'?Math.max(2,S.lvl):BOSS(id)[1];
-  const R=kind==='level'?bossForLevel(L):BOSS(id);
+  bfStop();const rl=kind==='rush'?rushList():null,ri=kind==='rush'?(id|0):0;
+  if(rl&&rl.length<2){toast('Beat at least 2 bosses to unlock Boss Rush');return}
+  const L=kind==='level'?S.lvl+1:kind==='weekly'?Math.max(2,S.lvl):kind==='rush'?rl[ri][1]:BOSS(id)[1];
+  const R=kind==='level'?bossForLevel(L):kind==='rush'?rl[ri]:BOSS(id);
   app.innerHTML=`<div class="stage pad done"><p>Loading the boss…</p></div>`;
   let A;try{A=await bfLoad(R[0])}catch(e){toast('Could not load the boss pictures');show();return}
   const T=today();let pool;
   if(kind==='weekly'){const due=shuf(learned.filter(v=>(card(v.n)[1]||0)<=T));pool=due.length>=8?due:due.concat(shuf(learned.filter(v=>!due.includes(v))))}
   else pool=shuf(learned);
-  const lvl=Math.max(L,R[1]),max=Math.round(bossHP(lvl)*(kind==='rematch'?.75:1));
+  const lvl=Math.max(L,R[1]),max=Math.round(bossHP(lvl)*(kind==='rematch'||kind==='rush'?.75:1));
   const types=['c2e'];if(R[1]>=3||kind==='weekly')types.push('e2c');if(R[1]>=4)types.push('tone');if(R[1]>=5&&canSpeak())types.push('listen');if(R[1]>=7)types.push('e2j');if(R[1]>=9)types.push('type');
   sess={mode:'boss',quiz:true,q:[],i:0};
-  BF={kind,R,A,L:lvl,hp:max,max,me:100,combo:0,n:0,busy:true,curry:0,amulet:false,chance:false,used:0,laisee:false,revived:false,tookHit:false,pool,qi:0,requeue:[],types,parts:[],anim:{intro:0},t0:performance.now(),lastFi:-1};
-  BG_().tries[R[0]]=(BG_().tries[R[0]]||0)+1;save();
+  BF={kind,R,A,L:lvl,hp:max,max,me:carry==null?100:Math.min(100,carry),rush:rl?{list:rl,i:ri}:null,combo:0,n:0,busy:true,curry:0,amulet:false,chance:false,used:0,laisee:false,revived:false,tookHit:false,pool,qi:0,requeue:[],types,parts:[],anim:{intro:0},t0:performance.now(),lastFi:-1};
+  if(kind!=='rush'){BG_().tries[R[0]]=(BG_().tries[R[0]]||0)+1;save()}
   bfScreen();bfRAF=requestAnimationFrame(bfFrame);
   setTimeout(()=>{if(!BF)return;BF.busy=false;bfAsk()},1500);
 }
 function bfScreen(){const R=BF.R,w=bestGear('w'),a=bestGear('a');
   app.innerHTML=`<div class="bf" id="bf">
   <section class="bfa" id="bfa"><canvas id="bfc" width="112" height="76"></canvas>
-    <div class="bfh"><button id="bfx" aria-label="Leave the fight">×</button><div><div class="bfn"><span class="zh">${esc(R[2])}</span><small>${BF.kind==='weekly'?'Weekly boss':'Lv '+BF.L} · ${esc(R[4])}</small></div><div class="bfhp"><span id="bfhpn"></span><div class="bfbar"><i id="bfhpb"></i></div></div></div><span></span></div>
+    <div class="bfh"><button id="bfx" aria-label="Leave the fight">×</button><div><div class="bfn"><span class="zh">${esc(R[2])}</span><small>${BF.kind==='weekly'?'Weekly boss':BF.rush?`Boss Rush ${BF.rush.i+1} / ${BF.rush.list.length}`:'Lv '+BF.L} · ${esc(R[4])}</small></div><div class="bfhp"><span id="bfhpn"></span><div class="bfbar"><i id="bfhpb"></i></div></div></div><span></span></div>
     <div class="bfsp" id="bfsp"></div><div class="bfban" id="bfban"><b><span class="zh">${esc(R[2])}</span><small>${esc(R[3])} · ${esc(R[4])}</small></b></div></section>
   <section class="bfq" id="bfq"><div class="bfk" id="bfk"></div><div class="bfp" id="bfp"></div><div class="bfj" id="bfj"></div><div class="bfrow" id="bfrow"></div><div class="bftm" id="bftm"></div></section>
   <section class="bfb" id="bfb"><div class="bfans" id="bfans"></div>
@@ -2059,6 +2205,11 @@ function bfAnswer(ok,btn,timeout){if(!BF||BF.busy||BF.dead)return;BF.busy=true;i
   save();bfHud();bfItems();setTimeout(()=>{if(!BF)return;BF.busy=false;bfAsk()},ok?900:1500)}
 function bfWin(){const b=BF.A.b,c=BF.A.fr[BF.fi||0],d=c.getContext('2d').getImageData(0,0,b.w,b.h).data,ox=BF.pos?BF.pos[0]:b.ax,oy=BF.pos?BF.pos[1]-12:b.ay-12;
   for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const k=(y*b.w+x)*4;if(d[k+3]>0)BF.parts.push({x:ox+x,y:oy+y,vx:(Math.random()-.5)*.6,vy:-Math.random()*.6,c:`rgb(${d[k]},${d[k+1]},${d[k+2]})`,l:60+Math.random()*50,g:.04,delay:(b.h-1-y)*.6+Math.random()*8})}
+  if(BF.rush){const ru=BF.rush,me=BF.me,R=BF.R,next=ru.i+1,last=next>=ru.list.length;
+    setTimeout(()=>{const e=document.getElementById('bfend');if(!e)return;
+      if(last){bfRushEnd(ru.list.length,ru.list.length,true);return}
+      const nb=ru.list[next];e.innerHTML=`<div><h2><span class="zh">${esc(R[2])}</span> down</h2><p>${next} of ${ru.list.length} beaten. You heal 15 HP between bosses.</p><p>Next: <b><span class="zh">${esc(nb[2])}</span> ${esc(nb[4])}</b></p><button class="go" id="bfnext">Next boss</button><button class="go sec" id="bfquit">Stop here</button></div>`;e.classList.add('on');
+      document.getElementById('bfnext').onclick=()=>startBoss('rush',next,me+15);document.getElementById('bfquit').onclick=()=>bfRushEnd(next,ru.list.length,false)},1700);return}
   const R=BF.R,bg=BG_(),first=!bg.beat[R[0]],st=STAT();
   if(!BF.tookHit)st.untouch=(st.untouch||0)+1;
   if(first&&bg.tries[R[0]]===1)st.firsttry=(st.firsttry||0)+1;
@@ -2070,7 +2221,11 @@ function bfWin(){const b=BF.A.b,c=BF.A.fr[BF.fi||0],d=c.getContext('2d').getImag
     if(kind==='level'){bfStop();sess=null;levelUp(`You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.`,`<span>+HK$${loot} loot</span>${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}`);return}
     e.innerHTML=`<div><h2><span class="zh">擊敗！</span> Defeated</h2><p>You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.</p><div class="rew"><span>+HK$${loot}</span>${kind==='weekly'?'<span>+50 XP</span>':''}${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}</div><button class="go" id="bfdone">Done</button></div>`;e.classList.add('on');
     document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}},1700)}
-function bfLose(){const R=BF.R,kind=BF.kind,id=R[0];const e=document.getElementById('bfend');
+function bfRushEnd(won,total,clear){const bg=BG_(),st=STAT();const loot=20*won+(clear?100:0);S.coins+=loot;bg.rushBest=Math.max(bg.rushBest||0,won);if(clear&&total>=5)st.rush=(st.rush||0)+1;save();
+  const e=document.getElementById('bfend');if(!e){show();return}
+  e.innerHTML=`<div><h2>${clear?'<span class="zh">全勝！</span> Rush cleared':'Boss Rush over'}</h2><p>You beat ${won} of ${total} bosses in a row. Best run: ${bg.rushBest}.</p><div class="rew"><span>+HK$${loot}</span></div><button class="go" id="bfre">Rush again</button><button class="go sec" id="bfdone">Done</button></div>`;e.classList.add('on');
+  document.getElementById('bfre').onclick=()=>startBoss('rush',0);document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}}
+function bfLose(){if(BF.rush)return bfRushEnd(BF.rush.i,BF.rush.list.length,false);const R=BF.R,kind=BF.kind,id=R[0];const e=document.getElementById('bfend');
   e.innerHTML=`<div><h2><span class="zh">輸咗…</span> You lost</h2><p>Your XP is safe. ${kind==='level'?'The boss is waiting whenever you are ready. ':''}Snacks from the shop can heal you mid-fight.</p><button class="go" id="bfre">Try again</button><button class="go sec" id="bfdone">Not now</button></div>`;e.classList.add('on');
   document.getElementById('bfre').onclick=()=>startBoss(kind,id);document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}}
 function bfSpawn(fx,ox){for(const p of fx.p||[]){let n=p.r;while(n>0){if(Math.random()<n){
@@ -2180,10 +2335,12 @@ async function start(hd){
   catch(e){document.getElementById('loadmsg').textContent='Could not load the word list. Reload to try again.';return}
   V.forEach(v=>{byN.set(v.n,v);dict.add(v.t)});G.forEach(g=>g.k=hash(g.p));
   findVoice();
-  if(hd&&hd.sess&&hd.sess.q&&hd.sess.mode!=='sprint'){sess=hd.sess;document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;render()}else show();
+  if(hd&&hd.sess&&hd.sess.q&&hd.sess.mode!=='sprint'&&hd.sess.mode!=='onb'){sess=hd.sess;document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;render()}
+  else if(needsOnb()&&MAP){if(window.claude){await Promise.race([connectOnce(),new Promise(r=>setTimeout(r,2500))])}if(needsOnb())onboard('welcome');else show()}
+  else show();
   {const rf=(S.sdvRefund||0)+(S.porRefund||0);if(rf){setTimeout(()=>toast(`Avatar update: HK$${rf} refunded for items that left the shop`),600);delete S.sdvRefund;delete S.porRefund;save()}}
   window.claude?.hot?.snapshot?.(()=>({sess:sess&&sess.state==='ask'&&sess.mode!=='sprint'&&sess.mode!=='cards'?sess:null}));
-  connect();
+  connectOnce();
 }
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
