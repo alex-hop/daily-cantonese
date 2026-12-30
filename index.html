@@ -13,9 +13,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Cantonese</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&text=1&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Plus Jakarta Sans";font-weight:500;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:700;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Plus Jakarta Sans";font-weight:800 900;font-display:swap;src:url(fonts/plus-jakarta-sans-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400 600;font-display:swap;unicode-range:U+0031;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700 900;font-display:swap;unicode-range:U+0031;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+</style>
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#141012);--ink:light-dark(#1c1a1b,#f3eeee);--mute:light-dark(#6b6466,#a59c9e);
@@ -238,6 +242,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .mapwrap .hi{opacity:var(--hi,0);transition:opacity .15s}
 .mapwrap .zin .lo text{display:none}.mapwrap #mapsvg:not(.det) .hi text{display:none}
 .mapwrap .mk{cursor:pointer}.mapwrap .mk:focus{outline:none}.mapwrap .mk:focus-visible circle{stroke:var(--gold)}
+.bkrem{display:flex;gap:8px;align-items:center;background:#fff4d0;color:#3a2a00;border:2px solid #f2c230;border-radius:14px;padding:10px 12px;margin-bottom:12px}.bkrem span{flex:1}.bkrem small{display:block;font-size:12.5px;color:#6a5420}.bkrem button{min-height:38px;padding:0 12px;border-radius:10px;background:#f2c230;font-weight:800;color:#221500}.bkrem button.sec{background:transparent;color:#6a5420;font-weight:700}
 .bonusb{display:grid;width:100%;text-align:left;margin-top:10px;padding:10px 12px;border-radius:14px;background:linear-gradient(90deg,#ffe8a8,#ffd07a);color:#3a2400;gap:2px}.bonusb .zh{font-size:20px;font-weight:800;color:#a3121d}.bonusb small{color:#6a4a10}
 .mzb{display:flex;gap:6px;margin:8px 0 2px;align-items:center}
 .mzb button{min-width:36px;height:34px;border-radius:10px;background:var(--card);color:var(--ink);font-size:20px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 10px}
@@ -983,7 +988,20 @@ function merge(o){
   return dupFix(m);
 }
 function loadLocal(){try{const t=localStorage.getItem(LK);if(t){const o=JSON.parse(t);if(o&&o.cards)S=merge(o)}}catch(e){}}
-function save(){S.updated=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}dirty=true;flush()}
+function save(){S.updated=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}dirty=true;flush();idbSoon()}
+/* a second copy of progress in IndexedDB, so it survives if the browser clears localStorage */
+function idb(){return new Promise((ok,no)=>{try{const r=indexedDB.open('daily-cantonese',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}})}
+async function idbPut(v){try{const db=await idb();await new Promise((ok,no)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,'state');tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});db.close()}catch(e){}}
+async function idbGet(){try{const db=await idb();const v=await new Promise((ok,no)=>{const q=db.transaction('kv').objectStore('kv').get('state');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});db.close();return v}catch(e){return null}}
+let idbT=0;function idbSoon(){clearTimeout(idbT);idbT=setTimeout(()=>idbPut(JSON.stringify(S)),800)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&idbT){clearTimeout(idbT);idbT=0;idbPut(JSON.stringify(S))}});
+async function idbRestore(){const t=await Promise.race([idbGet(),new Promise(r=>setTimeout(()=>r(null),1200))]);if(!t)return;
+  try{const o=JSON.parse(t);if(o&&o.cards&&(o.updated||0)>(S.updated||0)&&Object.keys(o.cards).length>=Object.keys(S.cards||{}).length){S=merge(o);try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}}}catch(e){}}
+/* backups: one file with everything, shared to Files (iPhone) or downloaded */
+const bkStr=()=>JSON.stringify({app:'daily-cantonese',when:new Date().toISOString(),S});
+async function backupFile(){const name='daily-cantonese-backup-'+dayKey(today())+'.json',blob=new Blob([bkStr()],{type:'application/json'});
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Daily Cantonese backup'});S.bk=Date.now();save();return true}}catch(e){if(e&&e.name==='AbortError')return false}
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);S.bk=Date.now();save();return true}catch(e){toast('Could not save a file here. Use Copy backup instead');return false}}
 async function flush(){
   if(!dbReady||!docRef||saving||!dirty)return;
   saving=true;dirty=false;
@@ -1159,6 +1177,7 @@ const coinsHTML=()=>`<span class="coins">HK$ <b>${S.coins}</b></span>`;
 
 /* ---------- home ---------- */
 function mapCTA(){if(!MAP)return '';const d=DIST(MS().cur)||DIST('air'),t=curT(d);return `<button class="mapcta" id="mapcta"><span class="zh">${esc(d.zh)}</span><span><b>${esc(d.en)}</b> · ${t?esc(t.zh+' '+t.en):'all topics done'}<small>${pipsHTML(strength(d),fading(d))} Strength ${strength(d)} of 5 · open the map</small></span></button>`}
+const bkDue=()=>!window.claude&&Object.keys(S.cards).length>=20&&Date.now()-(S.bk||S.bk0||Date.now())>7*864e5&&!((S.bkSnooze||0)>Date.now());
 function home(){
   const p=plan(),st=streak(),t=today(),L=S.lvl,E=earnedLevel(),quiz=E>L,tt=titleFor(L),x=totalXP(),lo=xpFor(L),hi=xpFor(L+1);
   const learned=V.filter(v=>card(v.n)&&card(v.n)[0]>=1).length,strong=V.filter(v=>card(v.n)&&card(v.n)[0]>=5).length;
@@ -1184,6 +1203,7 @@ function home(){
     <p class="plan">${doneToday?'A bonus round of 10 weaker words plus a little new material.':esc(bits||'Nothing due. Start to learn new words.')+(total?` · about ${Math.max(2,Math.round(total*.25))} min`:'')}</p>
   </section>
   <section class="pad">
+    ${bkDue()?`<div class="bkrem"><span><b>Save a backup</b><small>Your progress lives only on this phone. ${S.bk?`Last backup ${Math.round((Date.now()-S.bk)/864e5)} days ago.`:'You have not saved a backup yet.'} Save it to Files or iCloud Drive.</small></span><button id="bkgo2">Save</button><button id="bklater" class="sec">Later</button></div>`:''}
     ${mapCTA()}
     <div class="goal"><b>Weekly goal</b> <small>· ${wx} / ${S.set.goal} XP</small><div class="gb"><i style="width:${Math.min(100,wx/S.set.goal*100)}%"></i></div>
       ${claimable?`<button class="claim" id="claim">Claim HK$50 + 1 hint</button>`:S.weeks[wk]?'<small>Claimed this week. 做得好！</small>':'<small>Reach it by Sunday for HK$50 and a hint.</small>'}</div>
@@ -1195,6 +1215,7 @@ function home(){
   </section></div>${tabsHTML()}`;
   bindTabs();
   document.getElementById('edit').onclick=()=>{tab='shop';show()};document.getElementById('setb').onclick=()=>{tab='settings';show()};
+  {const g2=document.getElementById('bkgo2');if(g2)g2.onclick=async()=>{if(await backupFile()){toast('Backup saved');show()}};const lt=document.getElementById('bklater');if(lt)lt.onclick=()=>{S.bkSnooze=Date.now()+3*864e5;save();show()}}
   document.getElementById('go').onclick=()=>{sess=buildSession(doneToday||!total);if(!sess.q.length){show();return}render()};
   const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const jpb=document.getElementById('jpi');if(jpb)jpb.onclick=()=>jpIntro(0);const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
   const cb=document.getElementById('claim');if(cb)cb.onclick=()=>{S.weeks[wk]=1;S.coins+=50;S.hints++;save();toast('Weekly goal reward: HK$50 and a hint');show()};
@@ -1228,10 +1249,9 @@ function settings(){
   </section></div>${tabsHTML()}`;
   bindTabs();document.getElementById('sback').onclick=()=>{tab='home';show()};
   const seg=(id,f)=>document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;f(b.dataset.v);save();applyLook();show()};
-  const bkStr=()=>JSON.stringify({app:'daily-cantonese',when:new Date().toISOString(),S});
   {const rp=document.getElementById('replace');if(rp)rp.onclick=()=>{OB=null;onboard('level')}}
-  document.getElementById('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bkStr());toast('Backup copied. Paste it into the other app under Backup › Restore')}catch(e){const b=document.getElementById('bkbox');b.hidden=false;const ta=document.getElementById('bktxt');ta.value=bkStr();ta.select();toast('Select all and copy the text in the box')}};
-  if(document.getElementById('bkfile'))document.getElementById('bkfile').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([bkStr()],{type:'application/json'}));a.download='daily-cantonese-backup-'+dayKey(today())+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){toast('Could not save a file here. Use Copy backup instead')}};
+  document.getElementById('bkcopy').onclick=async()=>{try{await navigator.clipboard.writeText(bkStr());S.bk=Date.now();save();toast('Backup copied. Paste it into the other app under Backup › Restore')}catch(e){const b=document.getElementById('bkbox');b.hidden=false;const ta=document.getElementById('bktxt');ta.value=bkStr();ta.select();toast('Select all and copy the text in the box')}};
+  if(document.getElementById('bkfile'))document.getElementById('bkfile').onclick=()=>backupFile();
   document.getElementById('bkrest').onclick=()=>{const b=document.getElementById('bkbox');b.hidden=!b.hidden;if(!b.hidden)document.getElementById('bktxt').value=''};
   document.getElementById('bkin').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{document.getElementById('bktxt').value=r.result};r.readAsText(f)};
   document.getElementById('bkgo').onclick=()=>{try{const o=JSON.parse(document.getElementById('bktxt').value.trim());const st=o.S||o;if(!st||!st.cards)throw 0;S=merge(st);S.updated=Date.now();save();toast(`Restored: ${Object.keys(S.cards).length} cards, level ${S.lvl}`);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;show()}catch(e){toast('That does not look like a Daily Cantonese backup')}};
@@ -2529,7 +2549,7 @@ addEventListener('keydown',e=>{
 /* ---------- boot ---------- */
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
 async function start(hd){
-  loadLocal();try{const td=today(),ks=Object.keys(S.days).map(Number).filter(k=>k<td&&S.days[k]>0);if(ks.length&&!S.days[td]&&td-Math.max(...ks)>=7)STAT().back=1}catch(e){}
+  loadLocal();if(!window.claude){await idbRestore();try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}if(!S.bk0){S.bk0=Date.now()}}try{const td=today(),ks=Object.keys(S.days).map(Number).filter(k=>k<td&&S.days[k]>0);if(ks.length&&!S.days[td]&&td-Math.max(...ks)>=7)STAT().back=1}catch(e){}
   try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{cleanJ(v);if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});findDups();dupFix(S);try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{AVX=await getJSON('avx.json');Object.values(AVX).forEach(x=>{if(x.img){const i=new Image();i.src=x.img;AVXI[x.img]=i}})}catch(e){AVX={}}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
   catch(e){document.getElementById('loadmsg').textContent='Could not load the word list. Reload to try again.';return}
   V.forEach(v=>{byN.set(v.n,v);dict.add(v.t)});G.forEach(g=>g.k=hash(g.p));
