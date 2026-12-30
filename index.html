@@ -282,6 +282,56 @@ h2{font-size:18px;margin:22px 0 10px}
 .shop-h3,.pad h3{font-size:15px;margin:14px 0 6px;color:var(--ink2,#555)}
 .swg{display:flex;flex-wrap:wrap;gap:6px}.swg button{width:32px;height:32px;border-radius:16px;border:2px solid rgba(0,0,0,.12);padding:0}.swg button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
 .thg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.thg button{position:relative;background:var(--card);border-radius:10px;border:2px solid transparent;padding:2px;aspect-ratio:1}.thg button svg,.thg button img{width:100%;height:100%;display:block;image-rendering:pixelated}.thg button[aria-pressed=true]{border-color:var(--red)}.thg i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#777}
+
+/* boss fights */
+.bf{position:fixed;inset:0;z-index:30;display:grid;grid-template-rows:34fr 28fr 38fr;max-width:520px;margin:0 auto;background:#16101e;color:#f6efe4;overflow:hidden}
+.bf.shake{animation:bfsh .32s}@keyframes bfsh{20%{transform:translate(-5px,2px)}40%{transform:translate(4px,-3px)}60%{transform:translate(-3px,1px)}80%{transform:translate(2px,0)}}
+.bf.hurt::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 60px #e8414acc;pointer-events:none;animation:bffd .5s forwards}@keyframes bffd{to{opacity:0}}
+.bfa{position:relative;overflow:hidden;background:#000}
+#bfc{width:100%;height:100%;display:block;image-rendering:pixelated;object-fit:cover}
+.bfh{position:absolute;inset:0 0 auto 0;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 18px;background:linear-gradient(#000c,#0000);display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.bfh button{width:36px;height:36px;border-radius:10px;border:1px solid #fff3;background:#0008;color:#fff;font-size:22px;line-height:1}
+.bfn{font-weight:900;font-size:16px;line-height:1.1;text-shadow:0 1px 0 #000}.bfn small{display:block;font-weight:700;font-size:12px;color:#e8b84a}
+.bfhp{position:relative;margin-top:6px}.bfhp span{position:absolute;right:2px;top:-15px;font-size:11px;font-weight:800}
+.bfbar{height:9px;border-radius:5px;background:#0009;overflow:hidden}.bfbar i{display:block;height:100%;width:100%;background:linear-gradient(#ff6a6a,#e8414a);transition:width .35s}
+.bfbar.me i{background:linear-gradient(#7af0a0,#3cc070)}
+.bfsp{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%) scale(.6);opacity:0;background:#000c;border:2px solid #e8b84a;color:#e8b84a;padding:6px 14px;border-radius:8px;font-weight:800;white-space:nowrap;pointer-events:none}
+.bfsp.on{animation:bfspa 1.6s}@keyframes bfspa{10%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}20%,80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0}}
+.bfban{position:absolute;inset:auto 0 12% 0;text-align:center;pointer-events:none;opacity:0;animation:bfbn 2s}
+.bfban b{display:inline-block;background:linear-gradient(90deg,#0000,#000d 15%,#000d 85%,#0000);padding:6px 48px;font-size:22px}.bfban small{display:block;font-size:12px;color:#e8b84a}
+@keyframes bfbn{0%{opacity:0;transform:translateX(-40%)}15%,80%{opacity:1;transform:none}100%{opacity:0;transform:translateX(40%)}}
+.bfpop{position:absolute;font-weight:900;font-size:22px;color:#fff;text-shadow:2px 2px 0 #000,-1px -1px 0 #000;pointer-events:none;animation:bfpp .9s forwards;z-index:3}
+@keyframes bfpp{0%{transform:translate(-50%,0) scale(.5)}20%{transform:translate(-50%,-14px) scale(1.2)}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
+.bfq{position:relative;padding:10px 14px;display:grid;align-content:center;justify-items:center;gap:5px;background:#241a30;border-block:2px solid #3e3050;text-align:center}
+.bfk{font-size:13px;color:#b8a9c8}.bfp{font-size:clamp(38px,11vw,56px);font-weight:900;line-height:1.1;transition:filter .6s}.bfp.en{font-size:clamp(20px,6vw,28px)}.bfp.fog{filter:blur(9px)}
+.bfj{font-size:14px;color:#4fd8e6;min-height:1.3em}.bfrow button{min-height:36px;padding:0 14px;border-radius:18px;border:1px solid #3e3050;background:#2f2340;color:#f6efe4}
+.bftm{position:absolute;left:0;bottom:0;height:4px;background:#e8b84a;width:0}
+.bfb{position:relative;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-rows:1fr auto auto;gap:9px}
+.bfans{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bfans .opt{border-radius:12px;border:2px solid #3e3050;background:#2f2340;color:#f6efe4;font-weight:700;font-size:15px;padding:6px 8px;box-shadow:0 3px 0 #0006;min-height:44px}
+.bfans .opt.zh{font-size:22px}.bfans .opt.right{background:#1d5a38;border-color:#3cc070}.bfans .opt.wrong{background:#6a1a24;border-color:#e8414a}.bfans .opt.gone{opacity:.25}
+.bfans.blink .opt{animation:bfbl 1.1s steps(2) infinite}@keyframes bfbl{50%{opacity:.15}}
+.bfans.down .opt{color:transparent;background:repeating-linear-gradient(45deg,#1d5a38,#1d5a38 6px,#174a2e 6px,#174a2e 12px)}
+.bfans.shuf .opt{animation:bfsf .3s}@keyframes bfsf{50%{transform:scale(.9) rotate(-3deg)}}
+.bfans.typ{grid-template-columns:1fr auto;align-content:center}.bfans.typ input{font-size:18px;padding:12px;border-radius:12px;border:2px solid #3e3050;background:#120c18;color:#fff}
+.bfme{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center}
+.bfava svg,.bfava img{width:44px;height:44px;border-radius:8px;border:2px solid #e8b84a;display:block}
+.bfmehp{font-size:12px;color:#b8a9c8;display:flex;justify-content:space-between;gap:6px}
+.bfcombo{font-weight:800;font-size:14px;color:#e8b84a;text-align:right;min-width:60px}.bfcombo small{display:block;color:#b8a9c8;font-size:11px}
+.bfit{display:flex;gap:6px;overflow-x:auto}.bfit button{flex:1 0 auto;min-height:40px;border-radius:10px;border:1px solid #3e3050;background:#241a30;color:#f6efe4;font-size:13px;padding:2px 8px;display:flex;align-items:center;gap:6px;justify-content:center}
+.bfit button b{font-size:11px;background:#e8b84a;color:#1a1008;border-radius:8px;padding:0 5px}.bfit button:disabled{opacity:.35}.bfit button.on{border-color:#e8b84a;box-shadow:0 0 0 1px #e8b84a inset}.bfit .pui{width:18px;height:18px}
+.bfnone{color:#b8a9c8;align-self:center}
+.bfend{position:absolute;inset:0;display:none;place-items:center;background:#000a;z-index:5}.bfend.on{display:grid}
+.bfend>div{background:#241a30;border:2px solid #e8b84a;border-radius:16px;padding:20px;width:min(86%,340px);text-align:center;display:grid;gap:10px}
+.bfend h2{margin:0;font-size:26px}.bfend p{margin:0;color:#b8a9c8}
+.bgal{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.bgc{background:var(--card);border-radius:14px;padding:8px;text-align:center;display:grid;gap:3px;border:2px solid transparent}
+.bgc.beat{border-color:var(--gold)}.bgc canvas{width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px;background:#000}
+.bgc canvas.locked{filter:brightness(0) opacity(.5)}.bgc b{font-size:14px}.bgc small{color:var(--mute);font-size:11px}.bgc .drop{color:var(--accent)}
+.bgc button{margin-top:4px;min-height:34px;border-radius:10px;background:var(--gold);color:#221500;font-weight:800}
+.gear .row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.gear .row small{display:block;color:var(--mute)}.gear .row button{min-height:40px;padding:0 14px;border-radius:10px;background:var(--gold);color:#221500;font-weight:800}.gear .row button:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){.bf.shake,.bfpop,.bfban,.bfsp.on,.bfans.blink .opt{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -336,9 +386,9 @@ const MODES=[
   {id:'stories',lvl:1,zh:'故事',name:'Stories',d:'Graded readers with tap-to-translate'},
   {id:'cards',lvl:1,zh:'字卡',name:'Flashcards',d:'Flip cards and rate them'},
   {id:'listen',lvl:3,zh:'聽力',name:'Listening round',d:'10 words by ear'},
-  {id:'corr',lvl:4,zh:'改錯',name:"Tutor's corrections",d:'Spot the right sentence, from your homework fixes'},
+  {id:'corr',lvl:4,zh:'改錯',name:'Corrections',d:'Spot the right sentence'},
   {id:'type',lvl:5,zh:'打字',name:'Type Jyutping',d:'Spell 10 words with tones'},
-  {id:'read',lvl:6,zh:'閱讀',name:'Reading',d:'Sentences from your reader and grammar notes'},
+  {id:'read',lvl:6,zh:'閱讀',name:'Reading',d:'Short sentences to read'},
   {id:'idiom',lvl:1,zh:'成語',name:'Idioms',d:'Four-character expressions and sayings, with spaced review'}];
 
 /* ---------- reader sentences (Workbook/Readers: 落雨嘅星期日) ---------- */
@@ -1039,7 +1089,7 @@ function applyFreezes(){
 }
 
 /* ---------- shell: tabs ---------- */
-function show(){if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
+function show(){bfStop();if(S.eq&&ITEMS.find(x=>x.s==='theme'&&x.id===S.eq.theme&&inSeason(x.th)))STAT().fest=1;try{checkAwards()}catch(e){}sess=null;clearInterval(sprintTimer);document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme;applyFreezes();if(tab==='shop')shop();else if(tab==='words')words();else if(tab==='map')mapScreen();else home()}
 const tabsHTML=()=>`<nav class="tabs" aria-label="Sections">${[['home','學','Learn'],['map','圖','Map'],['shop','買','Shop'],['words','獎','Awards']].map(([id,z,n])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}><span class="zh">${z}</span>${n}</button>`).join('')}</nav>`;
 function bindTabs(){app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;preview=null;show()})}
 const coinsHTML=()=>`<span class="coins">HK$ <b>${S.coins}</b></span>`;
@@ -1061,11 +1111,11 @@ function home(){
       <div class="ava-wrap">${avatarSVG(S.eq)}<button class="ava-edit" id="edit">Dress up</button></div>
       <div class="lv"><small>Level ${L}</small><div class="t">${esc(tt[1])}</div><div class="tj">${esc(tt[2])} · ${esc(tt[3])}</div>
         <div class="xpbar"><i style="width:${quiz?100:Math.min(100,(x-lo)/(hi-lo)*100)}%"></i></div>
-        <div class="xpn">${quiz?'Level-up quiz ready':`${x-lo} / ${hi-lo} XP to level ${L+1}`}</div>
+        <div class="xpn">${quiz?'Boss fight ready':`${x-lo} / ${hi-lo} XP to level ${L+1}`}</div>
         <div class="pills"><span class="pill">${st}-day streak</span><span class="pill">${PUI.freezes} ${S.freezes} freeze${S.freezes===1?'':'s'}</span><span class="pill">Gift in ${7-(st%7)||7} day${(7-(st%7)||7)>1?'s':''}</span></div></div>
     </div>
     <div class="days" aria-label="Last 14 days of practice">${d14.map(([v,f])=>`<i class="${v?'on':f?'fz':''}" style="height:${v?Math.max(25,v/mx*100):f?40:15}%"></i>`).join('')}</div>
-    ${quiz?`<button class="start quiz" id="quiz">Take the level ${L+1} quiz</button>`:''}
+    ${quiz?`<button class="start quiz" id="quiz">Boss fight for level ${L+1}: <span class="zh">${esc(bossForLevel(L+1)[2])}</span></button>`:''}${new Date().getDay()===0&&!BG_().wk[weekStart(t)]&&learned>=8?`<button class="start quiz" id="wboss">Sunday boss: fight your due words</button>`:''}
     <button class="start" id="go">${doneToday?'Practise more':'Start lesson'}</button>
     <p class="plan">${doneToday?'A bonus round of 10 weaker words plus a little new material.':esc(bits||'Nothing due. Start to learn new words.')+(total?` · about ${Math.max(2,Math.round(total*.25))} min`:'')}</p>
   </section>
@@ -1083,7 +1133,7 @@ function home(){
     <div class="row"><span>Weekly goal</span><div class="seg" id="goal">${[500,1000,1500].map(n=>`<button aria-pressed="${S.set.goal===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
     <div class="row"><span>Show simplified</span><div class="seg" id="simp"><button aria-pressed="${!S.set.simp}" data-v="0">Off</button><button aria-pressed="${S.set.simp}" data-v="1">On</button></div></div>
     <div class="row"><span>Audio${voice?'':' (no Cantonese voice found)'}</span><div class="seg" id="audio"><button aria-pressed="${!S.set.audio}" data-v="0">Off</button><button aria-pressed="${S.set.audio}" data-v="1">On</button></div></div>
-    <p class="foot">${V.length} words and ${G.length} grammar patterns from your study folder and grammar books. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
+    <p class="foot">${V.length} words and ${G.length} grammar patterns. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
     <h2>Backup</h2>
     <p class="foot" style="text-align:left;margin-top:0">Move your progress to another copy of the app, or keep a safe copy.</p>
     <div class="row2"><button class="go sec" id="bkcopy">Copy backup</button>${window.claude?'':'<button class="go sec" id="bkfile">Save file</button>'}<button class="go sec" id="bkrest">Restore</button></div>
@@ -1093,7 +1143,7 @@ function home(){
   bindTabs();
   document.getElementById('edit').onclick=()=>{tab='shop';show()};
   document.getElementById('go').onclick=()=>{sess=buildSession(doneToday||!total);if(!sess.q.length){show();return}render()};
-  const qb=document.getElementById('quiz');if(qb)qb.onclick=startQuiz;
+  const qb=document.getElementById('quiz');if(qb)qb.onclick=()=>startBoss('level');const wbb=document.getElementById('wboss');if(wbb)wbb.onclick=()=>startBoss('weekly');
   const cb=document.getElementById('claim');if(cb)cb.onclick=()=>{S.weeks[wk]=1;S.coins+=50;S.hints++;save();toast('Weekly goal reward: HK$50 and a hint');show()};
   app.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startMode(b.dataset.mode));
   const mc=document.getElementById('mapcta');if(mc)mc.onclick=()=>{tab='map';show()};
@@ -1258,7 +1308,7 @@ function mapNewWords(un){
 }
 
 /* ---------- shop ---------- */
-const CATS=[['hair','Face & hair'],['top','Clothes'],['hat','Hats'],['acc','Accessories'],['ear','Earrings'],['held','Snacks & props'],['bg','Backgrounds'],['theme','Themes'],['pu','Power-ups']];
+const CATS=[['hair','Face & hair'],['top','Clothes'],['hat','Hats'],['acc','Accessories'],['ear','Earrings'],['held','Snacks & props'],['bg','Backgrounds'],['theme','Themes'],['gear','Fight gear'],['pu','Power-ups']];
 
 /* power-up icons, 12x12 pixels */
 const PUI=(()=>{const mk=(rs)=>`<svg class="pui" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${rs.map(([x,y,w,h,c])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`).join('')}</svg>`;
@@ -1283,7 +1333,10 @@ function shop(){
     act=`<div class="act"><div class="nm"><span class="zh">${esc(sel.zh)}</span> ${esc(sel.j)}<br><small>${esc(sel.en)}</small></div>${btn}</div>`;
   } else act=`<div class="act"><small>Tap an item to try it on. Each one is a word to learn too.</small></div>`;
   let body='';
-  if(shopCat==='pu'){
+  if(shopCat==='gear'){const bg=BG_();
+    const gr=(g)=>{const own=bg.own[g[0]],lock=S.lvl<g[6],best=bestGear(g[4]),eqd=best&&best[0]===g[0];return `<div class="row"><span><span class="zh">${esc(g[1])}</span> ${esc(g[2])}<small>${esc(g[3])} · ${g[4]==='w'?'+'+Math.round(g[5]*100)+'% damage':'blocks '+Math.round(g[5]*100)+'% of each hit'}${eqd?' · in use':''}</small></span>${own?'<small>Owned</small>':`<button data-gear="${g[0]}" ${lock||S.coins<g[7]?'disabled':''}>${lock?'Level '+g[6]:'HK$'+g[7]}</button>`}</div>`};
+    body=`<div class="gear"><p class="foot" style="text-align:left">Bosses guard each level. Your best weapon and armour are used automatically. Snacks are used mid-fight, up to 3 per fight.</p><h2>Weapons</h2>${GEAR.filter(g=>g[4]==='w').map(gr).join('')}<h2>Armour</h2>${GEAR.filter(g=>g[4]==='a').map(gr).join('')}<h2>Snacks for fights</h2>${SNACKS.map(s=>`<div class="row"><span><span class="zh">${esc(s[1])}</span> ${esc(s[2])}<small>${esc(s[3])} · ${esc(s[4])} You have ${bg.bag[s[0]]||0}.</small></span><button data-snack="${s[0]}" ${S.coins<s[5]||(bg.bag[s[0]]||0)>=9?'disabled':''}>${(bg.bag[s[0]]||0)>=9?'Max 9':'HK$'+s[5]}</button></div>`).join('')}</div>`;
+  } else if(shopCat==='pu'){
     body=`<div class="pu">${PU.map(([k,n,z,j,d,p,max])=>`<div><span class="puic">${PUI[k]}</span><span style="flex:1"><b>${n}</b> <span class="zh">${z}</span> <small>${j}</small><small>${d} You have ${S[k]}.</small></span><button data-pu="${k}" ${S.coins<p||S[k]>=max?'disabled':''}>${S[k]>=max?'Max '+max:'HK$'+p}</button></div>`).join('')}</div>`;
   } else {
     let extra='';
@@ -1312,10 +1365,12 @@ function shop(){
     <div>${avatarSVG(eq)}</div>
     <div><h1>Shop</h1><div class="inv">${coinsHTML()}<span class="pill" title="Hints">${PUI.hints} ${S.hints}</span><span class="pill" title="Second chances">${PUI.chances} ${S.chances}</span><span class="pill" title="Streak freezes">${PUI.freezes} ${S.freezes}</span></div>${act}</div>
   </div></section>
-  <section class="pad"><div class="chips" role="group" aria-label="Shop sections">${CATS.map(([c,n])=>`<button data-cat="${c}" aria-pressed="${shopCat===c}">${n}</button>`).join('')}</div>${body}<p class="foot">Level ${S.lvl}: higher levels add more to the shop. Earn HK$ from correct answers, lessons, level-ups and weekly goals.</p><p class="foot">Portrait art by Poltergeister, from the <a href="https://jazzybee.itch.io/sdvcharactercreator" target="_blank" rel="noopener">Stardew Valley Character Creator</a> (art Poltergeister, code Jaz), used for personal, non-commercial use under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p></section></div>${tabsHTML()}`;
+  <section class="pad"><div class="chips" role="group" aria-label="Shop sections">${CATS.map(([c,n])=>`<button data-cat="${c}" aria-pressed="${shopCat===c}">${n}</button>`).join('')}</div>${body}<p class="foot">Level ${S.lvl}: higher levels add more to the shop. Earn HK$ from correct answers, lessons, boss fights and weekly goals.</p><p class="foot">Portrait art by Poltergeister, from the <a href="https://jazzybee.itch.io/sdvcharactercreator" target="_blank" rel="noopener">Stardew Valley Character Creator</a> (art Poltergeister, code Jaz), used for personal, non-commercial use under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>.</p></section></div>${tabsHTML()}`;
   bindTabs();
   app.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{shopCat=b.dataset.cat;preview=null;shop()});
   app.querySelectorAll('.item').forEach(b=>b.onclick=()=>{preview={s:b.dataset.s,id:b.dataset.id};if(preview.s==='theme'){document.body.dataset.skin=preview.id==='classic'?'':preview.id}shop()});
+  app.querySelectorAll('[data-gear]').forEach(b=>b.onclick=()=>{const g=GEAR.find(x=>x[0]===b.dataset.gear);if(!g||S.coins<g[7]||S.lvl<g[6])return;S.coins-=g[7];STAT().spent=(STAT().spent||0)+g[7];BG_().own[g[0]]=1;save();toast(`Bought ${g[1]} (${g[3]})`);shop()});
+  app.querySelectorAll('[data-snack]').forEach(b=>b.onclick=()=>{const s=SNACKS.find(x=>x[0]===b.dataset.snack);const bag=BG_().bag;if(!s||S.coins<s[5]||(bag[s[0]]||0)>=9)return;S.coins-=s[5];STAT().spent=(STAT().spent||0)+s[5];bag[s[0]]=(bag[s[0]]||0)+1;save();toast(`Bought ${s[1]} (${s[3]})`);shop()});
   app.querySelectorAll('[data-pu]').forEach(b=>b.onclick=()=>{const pu=PU.find(x=>x[0]===b.dataset.pu);if(S.coins<pu[5]||S[pu[0]]>=pu[6])return;S.coins-=pu[5];S[pu[0]]++;save();toast(`Bought: ${pu[1]}`);shop()});
   const bb=document.getElementById('buy');
   if(bb)bb.onclick=()=>{
@@ -1361,15 +1416,16 @@ function awardsList(strong){
    ['d5','m','🗺️','Explorer','Open 5 districts',open,5,60],['d15','m','🚇','Commuter','Open 15 districts',open,15,150],['d28','m','🏙️','Local','Open all 28 districts',open,28,300],
    ['k3','h','🔥','On fire','A 3-day streak',bs,3,30],['k7','h','🗓️','One week','A 7-day streak',bs,7,60],['k30','h','🌕','A month of practice','A 30-day streak',bs,30,200],['k100','h','💯','Hundred days','A 100-day streak',bs,100,500],
    ['early','h','🌅','Early bird','Study before 7am',st.early||0,1,30],['night','h','🦉','Night owl','Study after 11pm',st.night||0,1,30],['back','h','🔄','Comeback','Come back after 7+ days away',st.back||0,1,40],['tutor','h','🧑‍🏫','Tutor ready','Use tutor prep',st.tutor||0,1,30],
-   ['flaw','k','✨','Flawless','A lesson with no mistakes',st.flaw||0,1,40],['pq','k','🎯','Perfect quiz','10/10 on a level-up quiz',st.pq||0,1,80],['c20','k','⚡','Combo king','20 right in a row',st.combo||0,20,60],
+   ['flaw','k','✨','Flawless','A lesson with no mistakes',st.flaw||0,1,40],['c20','k','⚡','Combo king','20 right in a row',st.combo||0,20,60],
    ['tone','k','🎵','Tone master','100 tone questions right',st.tone||0,100,80],['ear','k','👂','Good ear','100 listening questions right',st.listen||0,100,80],['typ','k','⌨️','Typist','100 words typed in Jyutping',st.type||0,100,80],
    ['i10','k','🀄','Idiom fan','Learn 10 idioms',idi,10,50],['i100','k','🐉','Idiom master','Learn 100 idioms',idi,100,250],['g20','k','📐','Grammar nerd','20 strong grammar patterns',gs,20,120],
    ['f100','k','🃏','Card shark','100 flashcard reviews',fc,100,60],['f1000','k','🎴','Deck master','1,000 flashcard reviews',fc,1000,250],['test','k','🚀','Test pilot','Pass a district test-out',st.test||0,1,60],
    ['r1','k','📖','Bookworm','Read a story',reads,1,30],['r10','k','📚','Library card','Read 10 stories',reads,10,120],
    ['shop10','y','🛍️','Shopper','Own 10 shop items',items,10,60],['th10','y','🎨','Theme collector','Own 10 themes',themes,10,100],['fest','y','🏮','In the spirit','Use a festival theme in season',st.fest||0,1,50],['dress','y','👗','Dressed to impress','Wear a hat, top, accessory and earrings',dressed,1,40],['spend','y','💰','Big spender','Spend HK$2,000 in the shop',st.spent||0,2000,100]];
+  {const beat=Object.keys(BG_().beat).length;L.push(['b1','b','⚔️','First blood','Beat your first boss',beat,1,40],['untouch','b','🛡️','Untouchable','Beat a boss without losing any HP',st.untouch||0,1,80],['onehit','b','⚡','One-hit wonder','Beat a boss on your first try',st.firsttry||0,1,60],['slayer','b','💀','Boss slayer','Beat 10 different bosses',beat,10,150],['allboss','b','👑','Boss of bosses','Beat all 24 bosses',beat,24,400],['weekly','b','📅','Sunday warrior','Beat a Sunday boss',st.weekly||0,1,60],['gear','b','🗡️','Armed and ready','Own a weapon and armour',bestGear('w')&&bestGear('a')?1:0,1,40])}
   if(MAP)MAP.districts.forEach(d=>{const b=DIST_BADGE[d.id]||['📍',d.en];const tp=d.topics||[];const done=isOpen(d.id)?tp.filter(tDone).length:0;L.push(['dist-'+d.id,'d',b[0],b[1],`${d.zh} ${d.en}: finish every topic`,done,Math.max(1,tp.length),50])});
   return L}
-const AWG={m:'Milestones',d:'Districts',k:'Skills',h:'Habits',y:'Style'};
+const AWG={m:'Milestones',b:'Bosses',d:'Districts',k:'Skills',h:'Habits',y:'Style'};
 /* give the reward the first time each achievement is earned */
 function checkAwards(){if(!V||!V.length)return;S.awd=S.awd||{};const first=!S.awdInit;
   const strong=V.filter(v=>card(v.n)&&card(v.n)[0]>=5).length,L=awardsList(strong),nw=[];
@@ -1383,6 +1439,9 @@ function words(){
   checkAwards();const L=S.lvl,aw=awardsList(strong.length),got=aw.filter(a=>a[5]>=a[6]).length,seenS=new Set(S.stkSeen||[]),firstVisit=!S.stkSeen;
   app.innerHTML=`<div class="scrollv"><section class="shead pad"><h1><span class="zh">獎</span> Awards</h1><p style="margin:6px 0 0">${got} of ${aw.length} achievements · ${strong.length} sticker${strong.length===1?'':'s'}</p></section>
   <section class="pad">
+    <h2>Boss gallery <small class="awc">${Object.keys(BG_().beat).length} / ${BOSSES.length}</small></h2>
+    <p class="foot" style="text-align:left;margin-top:0">Each boss guards a level. Beaten bosses give up their prize and can be fought again for a smaller reward.</p>
+    <div class="bgal" id="bgal"></div>
     ${Object.entries(AWG).map(([g,gn])=>{const list=aw.filter(a=>a[1]===g);return `<h2>${gn} <small class="awc">${list.filter(a=>a[5]>=a[6]).length} / ${list.length}</small></h2><div class="awg">${list.map(([id,gg,ic,n,d,v,goal,rw])=>{const ok=v>=goal;return `<div class="aw${ok?' got':''}"><span class="ic">${ic}</span><b>${n}</b><small>${d}</small>${ok?'<em>Earned</em>':`<span class="pb"><i style="width:${Math.min(100,v/goal*100)}%"></i></span><em>${Math.min(v,goal)} / ${goal} · HK$${rw}</em>`}</div>`}).join('')}</div>`}).join('')}
     <h2>Stickers</h2>
     <p class="foot" style="text-align:left;margin-top:0">A word becomes a sticker once you remember it over a week or more. Tap a sticker to hear it.</p>
@@ -1393,7 +1452,7 @@ function words(){
   </section></div>${tabsHTML()}`;
   bindTabs();
   app.querySelectorAll('.stkr').forEach(b=>b.onclick=()=>{const v=byN.get(+b.dataset.n);if(!v)return;toast(`${v.t} · ${v.j} · ${v.e}`);if(canSpeak())speak(v.t);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
-  S.stkSeen=strong.map(v=>v.n);save();
+  S.stkSeen=strong.map(v=>v.n);save();bossGallery();
 }
 
 /* ---------- lesson shell ---------- */
@@ -1423,7 +1482,7 @@ function mcBind(opts,ans,done){
 
 function render(){
   curHint=null;
-  if(sess.i>=sess.q.length){sess.test?testEnd():sess.quiz?quizEnd():summary();return}
+  if(sess.i>=sess.q.length){sess.test?testEnd():summary();return}
   const it=sess.q[sess.i];sess.state='ask';
   ({intro,v:vq,gi:gintro,g:it.ex==='tiles'?gtiles:gmc,corr:corrQ,type:typeQ,read:readQ,sq:storyQ,ii:idiIntro,iq:idiQ,tq:tqQ})[it.k](it);
 }
@@ -1431,7 +1490,7 @@ const RATE4=`<div class="rate4"><button class="go sec rt rt1" data-r="1"><b>Agai
 function rate4(fn){document.querySelectorAll('.rate4 .rt').forEach(b=>b.onclick=()=>fn(+b.dataset.r))}
 function intro(it){
   const v=byN.get(it.n);
-  shell(`${krow('New word')}${wordBlock(v)}<div class="jp">${esc(v.j)}</div><div class="en">${esc(v.e)}</div>${v.h?`<div class="hint">${esc(v.h)}</div>`:''}${v.u?'<div class="warn">Characters reconstructed from your notes, so worth checking with your tutor.</div>':''}${sayBtn(v.t)}<p class="warn">From ${esc(v.src)}${v.d?', '+esc(v.d):''}</p>`,
+  shell(`${krow('New word')}${wordBlock(v)}<div class="jp">${esc(v.j)}</div><div class="en">${esc(v.e)}</div>${v.h?`<div class="hint">${esc(v.h)}</div>`:''}${sayBtn(v.t)}`,
   RATE4);
   bindSay();if(canSpeak())speak(v.t);
   rate4((r)=>{const t=today();
@@ -1450,7 +1509,7 @@ function vq(it){
   else if(ex==='e2j'){q=`How do you say “${esc(v.e)}”?`;ans=v.j;opts=[v.j,...toneVariants(v.j,1),...distract(v,'j',2)]}
   else{q='What did you hear?';head=sayBtn(v.t,true);ans=v.t;opts=[v.t,...distract(v,'t')];cls=[...v.t].length<=3?'zhopt':'zhs'}
   opts=shuf(opts);const two=opts.every(o=>[...o].length<=6);
-  const kind=sess.quiz?'Level-up quiz':it.retry==='again'?'Extra practice':it.retry?'Try again':ex==='tone'?'Tones':ex==='listen'?'Listening':'Vocabulary';
+  const kind=it.retry==='again'?'Extra practice':it.retry?'Try again':ex==='tone'?'Tones':ex==='listen'?'Listening':'Vocabulary';
   shell(`${krow(kind,true)}<p class="q">${q}</p>${head}<div class="opts${two?' g2':''}">${opts.map((o,i)=>`<button class="opt ${cls}" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,'');
   bindSay();if(ex==='listen')setTimeout(()=>speak(v.t),250);
   mcBind(opts,ans,ok=>{gradeV(it,v,ok,ex);feedback(ok,`<span class="zh">${esc(v.t)}</span> · ${esc(v.j)} · ${esc(v.e)}${v.h?`<br><span class="zh">${esc(v.h)}</span>`:''}`,v.t,it)});
@@ -1503,7 +1562,7 @@ function advance(){sess.done=Math.min(sess.total,sess.done+1);sess.i++;render()}
 function gintro(it){
   const g=G.find(x=>x.k===it.g);
   shell(`${krow('New grammar pattern')}<div class="pat"><div class="p">${esc(g.p)}</div><p>${esc(g.w)}</p></div>
-  <div class="ex">${esc(g.x)}</div><p>${esc(g.e)}</p>${g.zh?sayBtn(firstEx(g)):''}<p class="warn">From ${esc(g.src)}</p>`,`<button class="go" id="next">Got it</button>`);
+  <div class="ex">${esc(g.x)}</div><p>${esc(g.e)}</p>${g.zh?sayBtn(firstEx(g)):''}`,`<button class="go" id="next">Got it</button>`);
   bindSay();document.getElementById('next').onclick=()=>{S.gram[g.k]=[0,today()];advance()};
 }
 function gradeG(it,g,ok){
@@ -1573,7 +1632,7 @@ function idiDistract(x,field){
 const idiBlock=x=>`<div class="prompt ${[...x.t].length<=4?'idm':'sm'}">${esc(x.t)}</div>${S.set.simp&&x.s!==x.t?`<div class="simp">${esc(x.s)}</div>`:''}`;
 function idiIntro(it){
   const x=idiBy(it.n);
-  shell(`${krow(x.k==='4'?'New idiom · 四字詞語':'New saying · 熟語')}${idiBlock(x)}<div class="jp">${esc(x.j)}</div><div class="en">${esc(x.e)}</div>${sayBtn(x.t)}<p class="warn">From the EDB lexical lists. Jyutping is generated, so check literary readings with your tutor.</p>`,
+  shell(`${krow(x.k==='4'?'New idiom · 四字詞語':'New saying · 熟語')}${idiBlock(x)}<div class="jp">${esc(x.j)}</div><div class="en">${esc(x.e)}</div>${sayBtn(x.t)}<p class="warn">Jyutping for idioms can follow literary readings, so check with your tutor.</p>`,
   RATE4);
   bindSay();if(canSpeak())speak(x.t);
   rate4((r)=>{const t=today();
@@ -1643,7 +1702,7 @@ function readQ(it){
   shell(`${krow('Reading',true)}<div class="read">${esc(r.zh)}</div>${r.j?`<button class="say" id="rj">Show Jyutping</button><div class="warn" id="rjt" hidden>${esc(r.j)}</div>`:''}${sayBtn(r.zh)}
   <p class="q" style="margin-top:10px">What does it mean?</p><div class="opts">${opts.map((o,i)=>`<button class="opt" data-i="${i}" style="text-align:start">${esc(o)}</button>`).join('')}</div>`,'');
   bindSay();const rj=document.getElementById('rj');if(rj)rj.onclick=()=>{document.getElementById('rjt').hidden=false;rj.remove()};
-  mcBind(opts,r.e,ok=>{mark(ok,true,it);feedback(ok,`<span class="zh">${esc(r.zh)}</span>${r.j?'<br>'+esc(r.j):''}<br>${esc(r.e)}<br><small>${esc(r.src)}</small>`,r.zh,it)});
+  mcBind(opts,r.e,ok=>{mark(ok,true,it);feedback(ok,`<span class="zh">${esc(r.zh)}</span>${r.j?'<br>'+esc(r.j):''}<br>${esc(r.e)}`,r.zh,it)});
 }
 
 
@@ -1817,30 +1876,269 @@ function sprintEnd(){
   document.getElementById('again').onclick=sprintStart;document.getElementById('home').onclick=show;
 }
 
-/* ---------- level-up quiz ---------- */
-function startQuiz(){
-  /* only words you have already studied: the most recent 40, so the quiz checks what this level taught */
-  const seen=learnedV().sort((a,b)=>(card(b.n)[4]||0)-(card(a.n)[4]||0));
-  if(seen.length<5){toast('Study a few more words first: the level-up quiz only uses words you have learned');return}
-  const recent=seen.slice(0,40),pool=shuf(recent.length>=10?recent:seen).slice(0,10);
-  sess=makeSess(pool.map(v=>({k:'v',n:v.n,ex:pick(['c2e','e2c','tone','e2j'])})),'quiz');sess.quiz=true;render();
+/* ---------- boss fights (replace the level-up quiz) ---------- */
+/* roster: [id, level, zh, j, en, special name, special effects, drop zh, drop en] */
+const BOSSES=[
+ ['pigeon',2,'公園白鴿','gung1 jyun2 baak6 gaap3','The Park Pigeon','Coo coo',{},'白鴿羽毛髮夾','Pigeon-feather hair clip'],
+ ['dimsum',3,'點心車阿姐','dim2 sam1 ce1 aa3 ze2','Dim Sum Trolley Auntie','Trolley rush',{timer:10},'點心印仔咭','Dim sum stamp card'],
+ ['orderpad',4,'茶餐廳寫單機','caa4 caan1 teng1 se2 daan1 gei1','The Order Pad','Rush hour',{timer:8},'伙記帽',"Waiter's cap"],
+ ['granddad',5,'公園引體阿伯','gung1 jyun2 jan5 tai2 aa3 baak3','Park Pull-up Granddad','Rep counter',{reps:1},'膠拖鞋','Plastic slippers'],
+ ['tram',6,'猛鬼電車','maang5 gwai2 din6 ce1','The Haunted Tram','Ding ding',{double:1.5},'電車司機帽',"Tram driver's cap"],
+ ['minibus',7,'小巴司機','siu2 baa1 si1 gei1','Minibus Driver','落車!',{speed:1},'頸巾','Neck towel'],
+ ['typhoon',8,'颱風','toi4 fung1','The Typhoon','Gale',{shuffle:1},'八號風球髮箍','Typhoon-signal headband'],
+ ['charsiu',9,'燒味阿姐','siu1 mei6 aa3 ze2','Char Siu Auntie','Chop chop',{timer:7},'袖套','Sleeve covers'],
+ ['walledcity',10,'城寨石獅','sing4 zaai6 sek6 si1','Walled City Stone Lion','Maze',{requeue:1},'石獅頸鈴','Stone lion bell collar'],
+ ['neon',11,'蘭桂坊保安','laan4 gwai3 fong1 bou2 on1','The LKF Bouncer','Not on the list',{blink:1},'黑超','Bouncer shades'],
+ ['lion',12,'醒獅','sing2 si1','The Dancing Lion','Lion dance',{revive:1},'獅毛頸巾','Lion-mane scarf'],
+ ['mahjong',13,'麻雀阿姐','maa4 zoek2 aa3 ze2','Mahjong Auntie','Shuffle',{facedown:1},'玉鈪','Jade bangle'],
+ ['seadragon',14,'維港海龍','wai4 gong2 hoi2 lung4','Harbour Sea Dragon','Tides',{heal:10},'龍鱗披肩','Dragon-scale cape'],
+ ['vampire',15,'殭屍','goeng1 si1','The Hopping Vampire','Hold your breath',{noaudio:1,blink:1},'殭屍符','Forehead talisman'],
+ ['tofu',16,'臭豆腐','cau3 dau6 fu6','The Stinky Tofu','Stink cloud',{fog:1},'臭豆腐串','Stinky tofu skewer'],
+ ['wokchef',17,'大排檔炒鑊師傅','daai6 paai4 dong3 caau2 wok6 si1 fu2','Dai Pai Dong Wok Chef','Wok hei',{double:2},'紅色汗巾','Red sweatband'],
+ ['boar',18,'野豬','je5 zyu1','The Wild Boar','Charge',{timer:6},'野豬獠牙頸鏈','Boar-tusk necklace'],
+ ['fishmonger',19,'街市魚檔佬','gaai1 si5 jyu4 dong3 lou2','Wet Market Fishmonger','Slippery fish',{shuffle:1,timer:9},'水靴','Yellow wellies'],
+ ['lionrock',20,'獅子山獅身像','si1 zi2 saan1 si1 san1 zoeng6','Lion Rock Sphinx','Rockfall',{rock:1},'行山頭燈','Hiking headlamp'],
+ ['taichi',21,'太極師傅','taai3 gik6 si1 fu2','Tai Chi Master','Push hands',{heal:10,requeue:1},'太極扇','Tai chi fan'],
+ ['ghostking',22,'大士王','daai6 si6 wong4','The Ghost King','Hungry ghosts',{fog:1,heal:10},'大士王面具','Ghost King mask'],
+ ['fengshui',23,'風水師傅','fung1 seoi2 si1 fu2','Feng Shui Master','Bad luck',{random:1},'羅盤','Feng shui compass'],
+ ['golddragon',24,'金龍','gam1 lung4','The Golden Dragon',"Dragon's fury",{phases:1},'金龍冠','Golden dragon crown'],
+ ['challenger',25,'江湖挑戰者','gong1 wu4 tiu1 zin3 ze2','Underworld Challenger','Wild card',{random:1,timer:8},'黑帶','Black belt']];
+const BOSS=id=>BOSSES.find(b=>b[0]===id);
+const bossForLevel=L=>BOSSES.find(b=>b[1]===L)||BOSSES[BOSSES.length-1];
+const bossHP=L=>10*(8+Math.round((L-2)*.5))+(L>25?10*(L-25):0);
+const bossHit=L=>Math.round(12+(L-2)*1.2);
+/* gear, bought with HK$: weapons add damage, armour blocks part of each hit */
+const GEAR=[['chop','筷子','faai3 zi2','Chopsticks','w',.10,1,80],['duster','雞毛掃','gai1 mou4 sou3','Feather duster','w',.20,2,200],['umb','雨遮','jyu5 ze1','Umbrella','w',.30,4,400],['nun','雙節棍','soeng1 zit3 gwan3','Nunchucks','w',.45,6,700],['cleaver','菜刀','coi3 dou1','Cleaver','w',.60,8,1100],['gdao','關刀','gwaan1 dou1','Guan dao','w',.80,11,1800],
+ ['blazer','校褸','haau6 lau1','School blazer','a',.10,1,100],['raincoat','雨褸','jyu5 lau1','Raincoat','a',.20,3,300],['iron','鐵布衫','tit3 bou3 saam1','Iron shirt','a',.35,6,800],['bell','金鐘罩','gam1 zung1 zaau3','Golden bell armour','a',.50,10,1600]];
+const SNACKS=[['bolo','菠蘿油','bo1 lo4 jau4','Pineapple bun with butter','Heals 20 HP.',25],['tea','涼茶','loeng4 caa4','Herbal tea','Heals 50 HP.',60],['curry','咖喱魚蛋','gaa3 lei1 jyu4 daan2','Curry fish balls','Double damage for 3 answers.',50],['lemon','凍檸茶','dung3 ning4 caa4','Iced lemon tea','Stops the timer for one question.',30],['amulet','護身符','wu6 san1 fu4','Amulet','Blocks the next hit.',45],['laisee','利是','lai6 si6','Red packet','Doubles the HK$ from a fight you win.',40]];
+const BG_=()=>{S.bg=S.bg||{own:{},bag:{},beat:{},tries:{},wk:{}};return S.bg};
+const bestGear=t=>GEAR.filter(g=>g[4]===t&&BG_().own[g[0]]).sort((a,b)=>b[5]-a[5])[0]||null;
+let BOSSDATA=null;const bossData=async()=>BOSSDATA||(BOSSDATA=await getJSON('bosses.json'));
+/* idle animation sequences and particle effects (64px boss space) */
+const BSEQ={tram:{s:[0,1,2,3],fps:10,scroll:[0,76,34]},granddad:{s:[0,1,2,3,3,2,1,0,0,0],fps:6},charsiu:{s:[0,0,0,0,1,2,2,1],fps:10,hit:[2,36,46]},walledcity:{s:[0,0,0,0,1,0,1,0],fps:6},wokchef:{s:[0,1,2,3],fps:8},taichi:{s:[0,1,2],fps:.55},ghostking:{s:[0,0,0,0,0,0,0,1,2,1,2,1,2,1,0],fps:8},challenger:{s:[0,1,0,2],fps:1.6},lion:{s:[0,1],fps:4},seadragon:{s:[0,1,2,3,4,5,6,7],fps:8,scroll:[56,76,14]},golddragon:{fly:1}};
+const BFX={
+ pigeon:{bob:1,per:1.6,p:[{t:'drift',a:[18,28,46,50],c:['#e4e6ee','#b8bccb'],r:.02}],atk:'#e4e6ee'},
+ dimsum:{bob:1,per:1.8,p:[{t:'rise',a:[8,18,56,30],c:['#ffffff','#e6eef6'],r:.35}],atk:'#ffffff'},
+ orderpad:{bob:1,per:.9,p:[],atk:'#e8414a'},
+ granddad:{p:[{t:'rise',a:[14,16,20,22],c:['#ffd23f'],r:.03}],atk:'#ffd23f'},
+ tram:{bob:1,per:.3,p:[{t:'drift',a:[0,8,64,48],c:['#a8ffd4','#6fe0b0'],r:.12,vx:.35},{t:'spark',a:[50,0,56,2],c:['#fff2a8','#ffe066'],r:.06}],atk:'#86e0b4'},
+ minibus:{bob:1,per:1.2,p:[{t:'spark',a:[46,38,52,44],c:['#f4cc48','#fde58a'],r:.05}],atk:'#f4cc48'},
+ typhoon:{wave:[0,64,1.6,.25],sway:1,per:2.2,p:[{t:'rain',a:[-24,-8,88,0],c:['#8a9ab4','#6a7a94'],r:1.4}],atk:'#c8d4e8'},
+ charsiu:{p:[],atk:'#e0e4ec'},
+ walledcity:{p:[{t:'drift',a:[8,20,56,56],c:['#b2b4ba','#93959c'],r:.05}],glow:1,atk:'#b2b4ba'},
+ neon:{bob:1,per:2.4,flick:[0,0,13,36],p:[],atk:'#ff4fa8'},
+ lion:{bob:1,per:.5,p:[{t:'rise',a:[0,40,100,64],c:['#ffd23f','#e8414a','#ffffff'],r:.25}],atk:'#ffd23f'},
+ mahjong:{bob:1,per:1.6,p:[{t:'rise',a:[14,10,64,40],c:['#6a4a58','#8a6a78'],r:.12}],atk:'#fbf8ee'},
+ seadragon:{p:[{t:'rise',a:[10,50,100,64],c:['#a8d8f0','#e8f8ff'],r:.2}],atk:'#8ae4d0'},
+ vampire:{hop:4,per:1.1,p:[{t:'drift',a:[0,50,64,62],c:['#7ad0a0','#4a9a70'],r:.15}],atk:'#7ad04a'},
+ tofu:{bob:1,per:1.5,p:[{t:'rise',a:[6,20,58,60],c:['#7ad04a','#b8f080','#4a9a2a'],r:.35}],atk:'#7ad04a'},
+ wokchef:{p:[{t:'spark',a:[1,30,20,46],c:['#ff8a2a','#ffd23f','#fff2a8'],r:.5}],atk:'#ff8a2a'},
+ boar:{bob:1,per:.45,p:[{t:'drift',a:[24,54,64,62],c:['#9a8a70','#b8a888'],r:.25,vx:.4}],atk:'#9a8a70'},
+ fishmonger:{bob:1,per:1.3,p:[{t:'fall',a:[48,30,57,36],c:['#9ad0e8','#c8ecff'],r:.12}],atk:'#9ad0e8'},
+ lionrock:{p:[{t:'fall',a:[10,4,50,10],c:['#8a7a6a','#a8988a'],r:.04}],atk:'#9a8b7c'},
+ taichi:{p:[{t:'orbit',o:[57,13,6],c:['#8ae0ff','#c8f4ff'],r:.6},{t:'orbit',o:[4,20,5],c:['#8ae0ff','#c8f4ff'],r:.6}],atk:'#8ae0ff'},
+ ghostking:{wave:[0,13,1,.6],p:[{t:'rise',a:[0,10,64,64],c:['#ff8a2a','#ffd23f'],r:.4}],atk:'#ff8a2a'},
+ fengshui:{bob:1,per:2.2,p:[{t:'drift',a:[0,0,64,50],c:['#f4cc48','#fde58a'],r:.12}],atk:'#f4cc48'},
+ golddragon:{wave:[14,62,1,.18],p:[{t:'drift',a:[-20,0,84,64],c:['#ffd23f','#fff0a0'],r:.2}],atk:'#ffd23f'},
+ challenger:{p:[{t:'rain',a:[-24,-8,88,0],c:['#6a6a80','#8a8aa0'],r:.9}],atk:'#e8414a'}};
+let BF=null,bfRAF=0;
+function bfStop(){if(bfRAF)cancelAnimationFrame(bfRAF);bfRAF=0;if(BF&&BF.tmr)clearInterval(BF.tmr);BF=null}
+const bfImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+async function bfLoad(id){const D=await bossData();const b=D.find(x=>x.id===id);const [bg,st]=await Promise.all([bfImg(b.bg),bfImg(b.strip)]);
+  const fr=[];for(let k=0;k<b.n;k++){const c=document.createElement('canvas');c.width=b.w;c.height=b.h;c.getContext('2d').drawImage(st,-k*b.w,0);fr.push(c)}
+  return {b,bg,fr,sil:{}}}
+function bfSil(A,k,col){const key=k+col;if(A.sil[key])return A.sil[key];const im=A.fr[k],c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return A.sil[key]=c}
+/* kind: 'level' (fight for the next level), 'rematch' (gallery), 'weekly' (Sunday boss) */
+async function startBoss(kind,id){
+  const learned=learnedV();
+  if(learned.length<8){toast('Learn at least 8 words first: bosses only ask about words you have studied');return}
+  bfStop();const L=kind==='level'?S.lvl+1:kind==='weekly'?Math.max(2,S.lvl):BOSS(id)[1];
+  const R=kind==='level'?bossForLevel(L):BOSS(id);
+  app.innerHTML=`<div class="stage pad done"><p>Loading the boss…</p></div>`;
+  let A;try{A=await bfLoad(R[0])}catch(e){toast('Could not load the boss pictures');show();return}
+  const T=today();let pool;
+  if(kind==='weekly'){const due=shuf(learned.filter(v=>(card(v.n)[1]||0)<=T));pool=due.length>=8?due:due.concat(shuf(learned.filter(v=>!due.includes(v))))}
+  else pool=shuf(learned);
+  const lvl=Math.max(L,R[1]),max=Math.round(bossHP(lvl)*(kind==='rematch'?.75:1));
+  const types=['c2e'];if(R[1]>=3||kind==='weekly')types.push('e2c');if(R[1]>=4)types.push('tone');if(R[1]>=5&&canSpeak())types.push('listen');if(R[1]>=7)types.push('e2j');if(R[1]>=9)types.push('type');
+  sess={mode:'boss',quiz:true,q:[],i:0};
+  BF={kind,R,A,L:lvl,hp:max,max,me:100,combo:0,n:0,busy:true,curry:0,amulet:false,chance:false,used:0,laisee:false,revived:false,tookHit:false,pool,qi:0,requeue:[],types,parts:[],anim:{intro:0},t0:performance.now(),lastFi:-1};
+  BG_().tries[R[0]]=(BG_().tries[R[0]]||0)+1;save();
+  bfScreen();bfRAF=requestAnimationFrame(bfFrame);
+  setTimeout(()=>{if(!BF)return;BF.busy=false;bfAsk()},1500);
 }
-function quizEnd(){
-  const need=Math.ceil(sess.q.length*0.8),pass=sess.right>=need,r=sess.right;if(r===sess.q.length&&r>=10)STAT().pq=(STAT().pq||0)+1;
-  if(pass)return levelUp(r);
-  save();
-  app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>${r} / ${sess.q.length}</h1><p>You need ${need} to level up. The words you missed will come back in your reviews, and you can retake the quiz any time.</p></div><div class="dock pad"><div class="row2"><button class="go sec" id="again">Retake now</button><button class="go" id="home">Done</button></div></div>`;
-  sess=null;document.getElementById('again').onclick=startQuiz;document.getElementById('home').onclick=show;
+function bfScreen(){const R=BF.R,w=bestGear('w'),a=bestGear('a');
+  app.innerHTML=`<div class="bf" id="bf">
+  <section class="bfa" id="bfa"><canvas id="bfc" width="112" height="76"></canvas>
+    <div class="bfh"><button id="bfx" aria-label="Leave the fight">×</button><div><div class="bfn"><span class="zh">${esc(R[2])}</span><small>${BF.kind==='weekly'?'Weekly boss':'Lv '+BF.L} · ${esc(R[4])}</small></div><div class="bfhp"><span id="bfhpn"></span><div class="bfbar"><i id="bfhpb"></i></div></div></div><span></span></div>
+    <div class="bfsp" id="bfsp"></div><div class="bfban" id="bfban"><b><span class="zh">${esc(R[2])}</span><small>${esc(R[3])} · ${esc(R[4])}</small></b></div></section>
+  <section class="bfq" id="bfq"><div class="bfk" id="bfk"></div><div class="bfp" id="bfp"></div><div class="bfj" id="bfj"></div><div class="bfrow" id="bfrow"></div><div class="bftm" id="bftm"></div></section>
+  <section class="bfb" id="bfb"><div class="bfans" id="bfans"></div>
+    <div class="bfme"><div class="bfava">${avatarSVG(S.eq,'')}</div><div><div class="bfmehp"><span>You${w?' · '+esc(w[1]):''}${a?' · '+esc(a[1]):''}</span><span id="bfmen"></span></div><div class="bfbar me"><i id="bfmeb"></i></div></div><div class="bfcombo" id="bfcombo"></div></div>
+    <div class="bfit" id="bfit"></div></section>
+  <div class="bfend" id="bfend"></div></div>`;
+  document.getElementById('bfx').onclick=()=>{bfStop();sess=null;show()};
+  document.getElementById('bfit').onclick=e=>{const b=e.target.closest('button');if(b)bfItem(b.dataset.it)};
+  bfHud();bfItems();
 }
-function levelUp(r){
+function bfHud(){const g=i=>document.getElementById(i);if(!g('bfhpb'))return;
+  g('bfhpb').style.width=Math.max(0,BF.hp/BF.max*100)+'%';g('bfhpn').textContent=`${Math.max(0,BF.hp)} / ${BF.max}`;
+  g('bfmeb').style.width=Math.max(0,BF.me)+'%';g('bfmen').textContent=`${Math.max(0,BF.me)} / 100`;
+  const pct=BF.combo>=10?50:BF.combo>=5?25:0;g('bfcombo').innerHTML=BF.combo>1?`Combo ×${BF.combo}<small>${pct?'+'+pct+'% damage':BF.combo+' in a row'}</small>`:''}
+function bfItems(){const bag=BG_().bag,left=3-BF.used;
+  const sn=SNACKS.filter(s=>bag[s[0]]).map(s=>`<button data-it="${s[0]}" ${left<1||(s[0]==='laisee'&&BF.laisee)?'disabled':''} class="${(s[0]==='amulet'&&BF.amulet)||(s[0]==='curry'&&BF.curry)||(s[0]==='laisee'&&BF.laisee)?'on':''}" title="${esc(s[4])}"><span class="zh">${esc(s[1])}</span><b>${bag[s[0]]}</b></button>`).join('');
+  document.getElementById('bfit').innerHTML=`<button data-it="hint" ${S.hints<1?'disabled':''}>${PUI.hints}<b>${S.hints}</b></button><button data-it="chance" class="${BF.chance?'on':''}" ${S.chances<1?'disabled':''}>${PUI.chances}<b>${S.chances}</b></button>${sn||'<small class="bfnone">Buy snacks for fights in the shop</small>'}`}
+function bfItem(id){if(!BF||BF.dead)return;const bag=BG_().bag;
+  if(id==='hint'){if(S.hints<1||BF.busy||!BF.opts)return;const w=[...document.querySelectorAll('#bfans .opt')].filter(b=>b.dataset.a!==BF.ans&&!b.disabled);if(w.length<2)return;const b=pick(w);b.disabled=true;b.classList.add('gone');S.hints--;save();bfItems();return}
+  if(id==='chance'){if(S.chances<1||BF.chance)return;BF.chance=true;bfItems();return}
+  if(!bag[id]||BF.used>=3)return;
+  if(id==='bolo'||id==='tea'){if(BF.me>=100)return;const h=id==='bolo'?20:50;BF.me=Math.min(100,BF.me+h);bfPop('+'+h+' HP',30,30,'bfb')}
+  if(id==='curry')BF.curry=3;if(id==='amulet')BF.amulet=true;if(id==='laisee')BF.laisee=true;
+  if(id==='lemon'){if(!BF.tmr)return;clearInterval(BF.tmr);BF.tmr=null;document.getElementById('bftm').style.width='0';bfPop('Timer stopped',50,40,'bfq')}
+  bag[id]--;BF.used++;save();bfHud();bfItems()}
+function bfSpecial(){const fx=BF.R[6];let e={...fx};
+  if(fx.phases){const r=BF.hp/BF.max;e=r>.66?{timer:6}:r>.33?{timer:6,shuffle:1}:{timer:6,blink:1,double:2}}
+  if(fx.random){const o=[{shuffle:1},{blink:1},{facedown:1},{fog:1},{timer:7}];e={...e,...pick(o)}}
+  if(fx.speed)e.timer=Math.max(5,12-BF.n);
+  return e}
+function bfAsk(){if(!BF||BF.dead)return;
+  let v;if(BF.requeue.length&&Math.random()<.5)v=BF.requeue.shift();else{v=BF.pool[BF.qi%BF.pool.length];BF.qi++}
+  let ex=pick(BF.types);const fx=bfSpecial();BF.fx=fx;BF.n++;
+  if(ex==='listen'&&!canSpeak())ex='c2e';
+  BF.v=v;BF.ex=ex;BF.asked=performance.now();
+  const g=i=>document.getElementById(i);let kind,prompt='',opts=null,ans,cls='';
+  if(ex==='c2e'){kind='What does this mean?';prompt=v.t;ans=v.e;opts=[v.e,...distract(v,'e')]}
+  else if(ex==='e2c'){kind='Which one means this?';prompt=v.e;ans=v.t;opts=[v.t,...distract(v,'t')];cls='zh'}
+  else if(ex==='tone'){kind='Pick the right tones';prompt=v.t;ans=v.j;opts=[v.j,...toneVariants(v.j)]}
+  else if(ex==='e2j'){kind='How do you say this?';prompt=v.e;ans=v.j;opts=[v.j,...toneVariants(v.j,1),...distract(v,'j',2)]}
+  else if(ex==='listen'){kind='What did you hear?';prompt='';ans=v.t;opts=[v.t,...distract(v,'t')];cls='zh'}
+  else{kind='Type the Jyutping';prompt=v.t;ans=v.j}
+  BF.ans=ans;BF.opts=opts?shuf(opts):null;
+  g('bfk').textContent=kind;const pe=g('bfp');pe.textContent=prompt;pe.className='bfp'+((ex==='e2c'||ex==='e2j')?' en':'')+(fx.fog&&prompt?' fog':'');
+  if(fx.fog&&prompt)setTimeout(()=>pe.classList.remove('fog'),2200);
+  g('bfj').textContent='';
+  const say=(ex==='listen'||ex==='c2e'||ex==='tone'||ex==='type')&&canSpeak();
+  g('bfrow').innerHTML=say?`<button id="bfsay">${ex==='listen'?'Play':'Listen'}</button>`:'';
+  if(say){let plays=0;g('bfsay').onclick=()=>{if(fx.noaudio&&plays>=1&&ex==='listen'){toast('Hold your breath: no replays');return}plays++;speak(v.t)};if(ex==='listen')setTimeout(()=>{plays++;speak(v.t)},300)}
+  if(opts){g('bfans').className='bfans'+(fx.blink?' blink':'');g('bfans').innerHTML=BF.opts.map(o=>`<button class="opt ${cls}" data-a="${esc(o)}">${esc(o)}</button>`).join('');
+    g('bfans').querySelectorAll('.opt').forEach(b=>b.onclick=()=>bfAnswer(b.dataset.a===ans,b));
+    if(fx.shuffle)setTimeout(()=>{if(!BF||BF.busy||BF.v!==v)return;const box=g('bfans');[...box.children].reverse().forEach(c=>box.appendChild(c));box.classList.add('shuf');setTimeout(()=>box.classList.remove('shuf'),300)},1800);
+    if(fx.facedown)setTimeout(()=>{if(!BF||BF.busy||BF.v!==v)return;g('bfans').classList.add('down')},3000)}
+  else{g('bfans').className='bfans typ';g('bfans').innerHTML=`<input id="bfin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. nei5 hou2" aria-label="Jyutping"><button class="opt" id="bfgo">Check</button>`;
+    const inp=g('bfin'),go=()=>{const n=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');bfAnswer(n(inp.value)===n(ans),g('bfgo'))};g('bfgo').onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}};setTimeout(()=>{try{inp.focus()}catch(e){}},60)}
+  if(BF.n>1&&BF.R[5]&&Object.keys(BF.R[6]).length&&(BF.n%4===0)){const s=g('bfsp');s.textContent='Special move · '+BF.R[5];s.classList.remove('on');void s.offsetWidth;s.classList.add('on');BF.anim.special=60}
+  const tm=g('bftm');if(BF.tmr)clearInterval(BF.tmr);BF.tmr=null;tm.style.transition='none';tm.style.width='0';
+  if(fx.timer){const dur=fx.timer*1000,st=performance.now();tm.style.width='100%';
+    BF.tmr=setInterval(()=>{if(!BF||BF.busy){return}const k=1-(performance.now()-st)/dur;tm.style.width=Math.max(0,k*100)+'%';if(k<=0){clearInterval(BF.tmr);BF.tmr=null;bfAnswer(false,null,true)}},50)}
+  bfItems();
+}
+function bfPop(txt,x,y,where,cls){const p=document.createElement('span');p.className='bfpop'+(cls?' '+cls:'');p.textContent=txt;p.style.left=x+'%';p.style.top=y+'%';const w=document.getElementById(where||'bfa');if(w){w.appendChild(p);setTimeout(()=>p.remove(),950)}}
+function bfBurst(col,n,cx,cy,sp){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=(.5+Math.random())*sp;BF.parts.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,c:col,l:20+Math.random()*20,g:.05})}}
+function bfCx(){return BF.pos?BF.pos[0]+BF.A.b.w/2:BF.A.b.ax+BF.A.b.w/2}
+function bfAnswer(ok,btn,timeout){if(!BF||BF.busy||BF.dead)return;BF.busy=true;if(BF.tmr){clearInterval(BF.tmr);BF.tmr=null}
+  const g=i=>document.getElementById(i),v=BF.v,fx=BF.fx||{};
+  g('bfans').classList.remove('down','blink');
+  g('bfans').querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.a===BF.ans)b.classList.add('right')});
+  g('bfj').innerHTML=`<span class="zh">${esc(v.t)}</span> · ${esc(v.j)} · ${esc(v.e)}`;
+  if(ok){BF.combo++;let d=10*(1+((bestGear('w')||[])[5]||0));d*=BF.combo>=10?1.5:BF.combo>=5?1.25:1;
+    if(BF.curry){d*=2;BF.curry--}
+    if(BF.R[6].reps&&BF.combo<2){d*=.5;bfPop('Reps!',50,24)}
+    d=Math.round(d);BF.hp-=d;BF.anim.hit=14;BF.anim.slash=10;bfPop('-'+d,50,42);bfBurst('#ffffff',14,bfCx(),30,1.6);
+    {const s2=STAT();if(BF.combo>(s2.combo||0))s2.combo=BF.combo}
+    if(BF.hp<=0&&BF.R[6].revive&&!BF.revived){BF.revived=true;BF.hp=Math.round(BF.max*.3);setTimeout(()=>{const s=g('bfsp');if(s){s.textContent='Lion dance · back up!';s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}},300)}
+    if(BF.hp<=0){BF.dead=true;bfHud();setTimeout(bfWin,500);return}}
+  else{if(btn)btn.classList.add('wrong');if(timeout)bfPop("Time's up",50,40,'bfq');BF.combo=0;BF.anim.lunge=16;bfBurst((BFX[BF.R[0]]||{}).atk||'#fff',26,bfCx(),34,2.4);
+    if(fx.requeue||BF.R[6].requeue)BF.requeue.push(v);
+    if(fx.heal||BF.R[6].heal){const h=BF.R[6].heal||10;BF.hp=Math.min(BF.max,BF.hp+h);bfPop('+'+h,50,30)}
+    let d=bossHit(BF.L);if(fx.double)d*=fx.double;if(BF.R[6].rock&&BF.n%5===0){d*=2;bfPop('Rockfall!',50,20)}
+    d=Math.round(d*(1-((bestGear('a')||[])[5]||0)));
+    if(BF.amulet){BF.amulet=false;bfPop('Blocked!',50,40)}
+    else if(BF.chance){BF.chance=false;S.chances--;bfPop('Second chance',30,30,'bfb')}
+    else{BF.me-=d;BF.tookHit=true;const a=g('bf');a.classList.remove('shake','hurt');void a.offsetWidth;a.classList.add('shake','hurt');bfPop('−'+d,30,40,'bfb')}
+    if(BF.me<=0){BF.dead=true;bfHud();setTimeout(bfLose,600);return}}
+  save();bfHud();bfItems();setTimeout(()=>{if(!BF)return;BF.busy=false;bfAsk()},ok?900:1500)}
+function bfWin(){const b=BF.A.b,c=BF.A.fr[BF.fi||0],d=c.getContext('2d').getImageData(0,0,b.w,b.h).data,ox=BF.pos?BF.pos[0]:b.ax,oy=BF.pos?BF.pos[1]-12:b.ay-12;
+  for(let y=0;y<b.h;y++)for(let x=0;x<b.w;x++){const k=(y*b.w+x)*4;if(d[k+3]>0)BF.parts.push({x:ox+x,y:oy+y,vx:(Math.random()-.5)*.6,vy:-Math.random()*.6,c:`rgb(${d[k]},${d[k+1]},${d[k+2]})`,l:60+Math.random()*50,g:.04,delay:(b.h-1-y)*.6+Math.random()*8})}
+  const R=BF.R,bg=BG_(),first=!bg.beat[R[0]],st=STAT();
+  if(!BF.tookHit)st.untouch=(st.untouch||0)+1;
+  if(first&&bg.tries[R[0]]===1)st.firsttry=(st.firsttry||0)+1;
+  let loot=BF.kind==='rematch'?10+R[1]*3:BF.kind==='weekly'?100:40+BF.L*10;if(BF.laisee)loot*=2;
+  S.coins+=loot;if(first)bg.beat[R[0]]=today();
+  if(BF.kind==='weekly'){bg.wk[weekStart(today())]=1;st.weekly=(st.weekly||0)+1;const k=dayKey(today());S.days[k]=(S.days[k]||0)+50}
+  save();const kind=BF.kind,L=BF.L;
+  setTimeout(()=>{const e=document.getElementById('bfend');if(!e)return;
+    if(kind==='level'){bfStop();sess=null;levelUp(`You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.`,`<span>+HK$${loot} loot</span>${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}`);return}
+    e.innerHTML=`<div><h2><span class="zh">擊敗！</span> Defeated</h2><p>You beat <span class="zh">${esc(R[2])}</span> ${esc(R[4])}.</p><div class="rew"><span>+HK$${loot}</span>${kind==='weekly'?'<span>+50 XP</span>':''}${first?`<span>Prize: <span class="zh">${esc(R[7])}</span> ${esc(R[8])}</span>`:''}</div><button class="go" id="bfdone">Done</button></div>`;e.classList.add('on');
+    document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}},1700)}
+function bfLose(){const R=BF.R,kind=BF.kind,id=R[0];const e=document.getElementById('bfend');
+  e.innerHTML=`<div><h2><span class="zh">輸咗…</span> You lost</h2><p>Your XP is safe. ${kind==='level'?'The boss is waiting whenever you are ready. ':''}Snacks from the shop can heal you mid-fight.</p><button class="go" id="bfre">Try again</button><button class="go sec" id="bfdone">Not now</button></div>`;e.classList.add('on');
+  document.getElementById('bfre').onclick=()=>startBoss(kind,id);document.getElementById('bfdone').onclick=()=>{bfStop();sess=null;show()}}
+function bfSpawn(fx,ox){for(const p of fx.p||[]){let n=p.r;while(n>0){if(Math.random()<n){
+  if(p.t==='orbit'){BF.parts.push({orb:p.o,bx:ox,ang:Math.random()*6.28,c:pick(p.c),l:40})}
+  else{const [x0,y0,x1,y1]=p.a,x=ox+x0+Math.random()*(x1-x0),y=y0+Math.random()*(y1-y0),c=pick(p.c);
+   if(p.t==='rise')BF.parts.push({x,y,vx:0,vy:-.18-Math.random()*.25,wob:Math.random()*6,c,l:50+Math.random()*60});
+   if(p.t==='fall')BF.parts.push({x,y,vx:0,vy:.3,g:.03,c,l:50});
+   if(p.t==='rain')BF.parts.push({x,y,vx:-.8,vy:2.2,c,l:40,streak:1});
+   if(p.t==='drift')BF.parts.push({x,y,vx:(p.vx||0)+(Math.random()-.5)*.15,vy:(Math.random()-.5)*.1,c,l:60+Math.random()*60});
+   if(p.t==='spark')BF.parts.push({x,y,vx:(Math.random()-.5)*.8,vy:-.4-Math.random()*.8,g:.04,c,l:14+Math.random()*12})}}n--}}}
+function bfFrame(now){if(!BF){bfRAF=0;return}const cv=document.getElementById('bfc');if(!cv){bfRAF=0;return}
+  const ctx=cv.getContext('2d'),W=112,H=76,OY=12,t=Math.max(0,(now-BF.t0)/1000),A=BF.A,b=A.b,fx=BFX[b.id]||{},sq=BSEQ[b.id]||{},an=BF.anim;ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
+  if(sq.scroll){const [y0,y1,sp]=sq.scroll,off=Math.floor((t*sp)%W);
+    if(y0>0)ctx.drawImage(A.bg,0,0,W,y0,0,0,W,y0);
+    if(W-off>0)ctx.drawImage(A.bg,0,y0,W-off,y1-y0,off,y0,W-off,y1-y0);if(off>0)ctx.drawImage(A.bg,W-off,y0,off,y1-y0,0,y0,off,y1-y0);
+    if(y1<H)ctx.drawImage(A.bg,0,y1,W,H-y1,0,y1,W,H-y1);
+    if(b.id==='seadragon'){ctx.fillStyle='#6a9ac8';for(let y=y0+2;y<y1;y+=4)for(let x=0;x<W;x+=9)ctx.fillRect((x+Math.floor(t*sp*1.6)+y*3)%W,y,3,1)}}
+  else ctx.drawImage(A.bg,0,0);
+  if(fx.flick&&Math.random()<.04){const [x0,y0,x1,y1]=fx.flick;ctx.fillStyle='#000a';ctx.fillRect(x0+2,y0+4,x1-x0,y1-y0)}
+  let fi=0;if(sq.s){fi=sq.s[Math.floor(t*sq.fps)%sq.s.length];if(sq.hit&&fi===sq.hit[0]&&BF.lastFi!==fi&&!BF.dead){bfBurst('#ffffff',10,b.ax+sq.hit[1],sq.hit[2],1.4);an.hit=Math.max(an.hit||0,4)}}
+  BF.lastFi=fi;BF.fi=fi;
+  let OX=b.ax,BY=b.ay-OY,flip=false;
+  if(sq.fly){OX=Math.round(b.ax+Math.sin(t*.55)*22);BY=Math.round(b.ay-OY+Math.sin(t*1.1)*5-2);flip=Math.cos(t*.55)>0}
+  ctx.save();ctx.translate(0,OY);
+  let dx=0,dy=0,sc=1;const per=fx.per||1.5;
+  if(fx.bob)dy+=Math.round(Math.sin(t*6.283/per)*fx.bob*.5+fx.bob*.5);
+  if(fx.sway)dx+=Math.round(Math.sin(t*6.283/(per*1.7))*fx.sway);
+  if(fx.hop){const ph=(t%per)/per;dy-=ph<.35?Math.round(Math.sin(ph/.35*Math.PI)*fx.hop):0}
+  if(an.intro<40){an.intro++;const k=an.intro/40;dy+=Math.round(-76*(1-k)*(1-k)+(k>.85?Math.sin((k-.85)*40)*1.5:0));if(an.intro===30)bfBurst('#ffffffaa',20,OX+b.w/2,60,1.2)}
+  if(an.hit>0){dx+=an.hit%4<2?2:-2;an.hit--}
+  if(an.lunge>0){const k=Math.sin((16-an.lunge)/16*Math.PI);sc=1+.22*k;dy+=Math.round(6*k);an.lunge--}
+  BF.pos=[OX+dx,BY+dy+OY];
+  const draw=(src,alpha)=>{ctx.globalAlpha=alpha==null?1:alpha;const X=OX+dx,Y=BY+dy;ctx.save();if(flip){ctx.translate(X*2+b.w,0);ctx.scale(-1,1)}
+    if(sc!==1){const w=b.w*sc,h=b.h*sc;ctx.drawImage(src,Math.round(X+b.w/2-w/2),Math.round(Y+b.h/2-h/2),Math.round(w),Math.round(h))}
+    else if(fx.wave){const [y0,y1,amp,spd]=fx.wave;for(let y=0;y<b.h;y++){const o=(y>=y0&&y<y1)?Math.round(Math.sin(y*.35+t*6.283*spd*4)*amp):0;ctx.drawImage(src,0,y,b.w,1,X+o,Y+y,b.w,1)}}
+    else ctx.drawImage(src,X,Y);ctx.restore();ctx.globalAlpha=1};
+  if(!(BF.dead&&BF.hp<=0)){
+    draw(an.hit>9?bfSil(A,fi,'#ffffff'):A.fr[fi]);
+    if(BF.hp/BF.max<.5&&!BF.dead){draw(bfSil(A,fi,'#ff2030'),.12+.12*Math.sin(t*8));if(Math.random()<.15)BF.parts.push({x:OX+8+Math.random()*(b.w-16),y:BY+10+Math.random()*40,vx:0,vy:-.5,c:'#ff4040',l:20})}
+    if(an.special>0){draw(bfSil(A,fi,'#ffd23f'),.25+.25*Math.sin(an.special*.5));an.special--}
+    if(fx.glow&&!BF.dead){ctx.globalAlpha=.5+.5*Math.sin(t*3);ctx.fillStyle='#ff3a2a';ctx.fillRect(OX+27,17+BY,1,1);ctx.fillRect(OX+37,17+BY,1,1);ctx.globalAlpha=1}
+    bfSpawn(fx,OX)}
+  if(an.slash>0){const k=1-an.slash/10,X=BF.pos[0]+(b.w-64)/2;ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X+6+k*10,6+k*8);ctx.lineTo(X+6+k*52,6+k*52);ctx.stroke();ctx.strokeStyle='#ffd23f';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(X+10+k*10,4+k*8);ctx.lineTo(X+10+k*52,4+k*52);ctx.stroke();an.slash--}
+  const P=BF.parts;
+  for(let i=P.length-1;i>=0;i--){const p=P[i];
+    if(p.delay>0){p.delay--;ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);continue}
+    if(p.orb){p.ang+=.12;p.l--;const [ox,oy,r]=p.orb;ctx.fillStyle=p.c;ctx.globalAlpha=Math.min(1,p.l/20);ctx.fillRect(Math.round(p.bx+ox+Math.cos(p.ang)*r),Math.round(oy+Math.sin(p.ang)*r),1,1);ctx.globalAlpha=1;if(p.l<=0)P.splice(i,1);continue}
+    p.vy+=p.g||0;p.x+=p.vx+(p.wob!==undefined?Math.sin(t*3+p.wob)*.15:0);p.y+=p.vy;p.l--;
+    ctx.globalAlpha=Math.max(0,Math.min(1,p.l/20));ctx.fillStyle=p.c;ctx.fillRect(Math.round(p.x),Math.round(p.y),1,1);if(p.streak)ctx.fillRect(Math.round(p.x+.4),Math.round(p.y-1),1,1);
+    ctx.globalAlpha=1;if(p.l<=0||p.y>H||p.x<-4||p.x>W+4)P.splice(i,1)}
+  ctx.restore();if(P.length>3000)P.splice(0,P.length-3000);
+  bfRAF=requestAnimationFrame(bfFrame)}
+/* boss gallery: a portrait card for each boss, drawn from its background and first frame */
+async function bossGallery(){const el=document.getElementById('bgal');if(!el)return;let D;try{D=await bossData()}catch(e){el.innerHTML='<p class="foot">Boss pictures could not load.</p>';return}
+  const bg=BG_();
+  el.innerHTML=BOSSES.map(R=>{const beat=!!bg.beat[R[0]],seen=beat||S.lvl+1>=R[1];return `<div class="bgc${beat?' beat':''}"><canvas data-b="${R[0]}" width="64" height="64" class="${seen?'':'locked'}"></canvas><b>${seen?`<span class="zh">${esc(R[2])}</span>`:'？'}</b><small>Lv ${R[1]}${beat?' · beaten':''}</small>${beat?`<small class="drop">${esc(R[8])}</small><button data-rm="${R[0]}">Rematch</button>`:''}</div>`}).join('');
+  for(const c of el.querySelectorAll('canvas')){const b=D.find(x=>x.id===c.dataset.b);if(!b)continue;const [bgi,st]=await Promise.all([bfImg(b.bg),bfImg(b.strip)]);const x=c.getContext('2d');x.imageSmoothingEnabled=false;
+    x.drawImage(bgi,24,12,64,64,0,0,64,64);const s=64/Math.max(b.w,b.h)*(b.w>64?1:1);x.drawImage(st,0,0,b.w,b.h,b.w>64?0:b.ax-24,b.ay-12,b.w>64?64:b.w,b.w>64?Math.round(64*b.h/b.w):b.h)}
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>startBoss('rematch',b.dataset.rm))}
+
+function levelUp(msg,extra){
   const old=titleFor(S.lvl);S.lvl++;const L=S.lvl,nt=titleFor(L),coins=50+10*L;
   S.coins+=coins;S.hints+=2;S.chances+=1;let fz=false;if(L%3===0&&S.freezes<3){S.freezes++;fz=true}
   save();
-  const modes=[],its=ITEMS.filter(x=>x.l===L&&x.p>0);
-  app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>Level ${L}!</h1><p>${r}/10 on the quiz.${nt!==old?` New title: <span class="zh" style="font-size:22px;color:var(--accent)">${esc(nt[1])}</span> ${esc(nt[2])}, ${esc(nt[3])}`:''}</p>
-  <div class="rew"><span>+HK$${coins}</span><span>+2 hints</span><span>+1 second chance</span>${fz?'<span>+1 streak freeze</span>':''}</div>
-  ${modes.length?`<p><b>Unlocked:</b> ${modes.map(m=>esc(m.name)).join(', ')}</p>`:''}
-  ${its.length?`<p><b>New in the shop:</b> ${its.map(x=>`<span class="zh">${esc(x.zh)}</span> ${esc(x.en)}`).join(', ')}</p>`:''}
+  const its=ITEMS.filter(x=>x.l===L&&x.p>0),gear=GEAR.filter(g=>g[6]===L);
+  app.innerHTML=`<div class="stage pad done">${avatarSVG(S.eq)}<h1>Level ${L}!</h1><p>${msg||''}${nt!==old?` New title: <span class="zh" style="font-size:22px;color:var(--accent)">${esc(nt[1])}</span> ${esc(nt[2])}, ${esc(nt[3])}`:''}</p>
+  <div class="rew"><span>+HK$${coins}</span><span>+2 hints</span><span>+1 second chance</span>${fz?'<span>+1 streak freeze</span>':''}${extra||''}</div>
+  ${its.length||gear.length?`<p><b>New in the shop:</b> ${its.concat(gear.map(g=>({zh:g[1],en:g[3]}))).map(x=>`<span class="zh">${esc(x.zh)}</span> ${esc(x.en)}`).join(', ')}</p>`:''}
   </div><div class="dock pad"><div class="row2"><button class="go sec" id="toshop">Visit the shop</button><button class="go" id="home">Done</button></div></div>`;
   sess=null;document.getElementById('toshop').onclick=()=>{tab='shop';show()};document.getElementById('home').onclick=show;
 }
@@ -1860,10 +2158,10 @@ function summary(){
   app.innerHTML=`<div class="stage pad done"><div class="big">好</div><h1>${m?esc(m.name)+' done':'Lesson done'}</h1><p>${sess.right} correct · best combo ${sess.bestCombo}</p>
   <div class="rew"><span>+${sess.xp} XP</span><span>+HK$${sess.coins+bonus+sb}</span><span>${st}-day streak</span>${sb?'<span>7-day bonus HK$'+sb+'</span>':''}</div>
   ${gift?`<div class="gift"><b>${st}-day streak gift</b>${gift.s==='theme'?'':avatarSVG({...S.eq,[gift.s]:gift.id},'')}<div><span class="zh">${esc(gift.zh)}</span> ${esc(gift.j)}</div><small>${esc(gift.en)}${gift.l>S.lvl?' · early unlock':''}</small><button class="claim" id="wear" style="display:block;margin:8px auto 0">${gift.s==='theme'?'Use it now':'Wear it now'}</button></div>`:''}
-  ${quiz?`<p><b>Level-up quiz unlocked.</b> Pass it to reach level ${S.lvl+1}.</p>`:''}
+  ${quiz?`<p><b>Boss fight unlocked.</b> Beat <span class="zh">${esc(bossForLevel(S.lvl+1)[2])}</span> to reach level ${S.lvl+1}.</p>`:''}
   ${miss.length?`<div class="miss"><h2>Words to watch</h2>${miss.map(v=>`<div><span class="zh">${esc(v.t)}</span><span>${esc(v.j)}</span><span style="color:var(--mute)">${esc(v.e)}</span></div>`).join('')}</div>`:sess.missC?'':'<p>No mistakes this time.</p>'}
-  </div><div class="dock pad"><div class="row2">${quiz?'<button class="go sec" id="tq">Take the quiz</button>':''}<button class="go" id="home">Done</button></div></div>`;
-  sess=null;document.getElementById('home').onclick=show;const tq=document.getElementById('tq');if(tq)tq.onclick=startQuiz;
+  </div><div class="dock pad"><div class="row2">${quiz?'<button class="go sec" id="tq">Fight the boss</button>':''}<button class="go" id="home">Done</button></div></div>`;
+  sess=null;document.getElementById('home').onclick=show;const tq=document.getElementById('tq');if(tq)tq.onclick=()=>startBoss('level');
   const wb=document.getElementById('wear');if(wb)wb.onclick=()=>{S.eq[gift.s]=gift.id;save();wb.textContent='Wearing it';wb.disabled=true;document.body.dataset.skin=S.eq.theme==='classic'?'':S.eq.theme};
 }
 
