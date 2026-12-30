@@ -1302,7 +1302,7 @@ function mapNewWords(un){
   const m=MS(),open=MAP?MAP.districts.filter(d=>isOpen(d.id)):[];
   const cur=DIST(m.cur),ordered=[cur,...open.filter(d=>d!==cur)].filter(Boolean),seen=new Set(),tw=[];
   ordered.forEach(d=>{const t=curT(d);if(t)t.core.forEach(n=>{if(byN.has(n)&&!card(n)&&!seen.has(n)){seen.add(n);tw.push(byN.get(n))}})});
-  const recent=un.filter(v=>v.d&&!seen.has(v.n)&&(Date.now()-Date.parse(v.d))/864e5<=21).sort((a,b)=>b.d.localeCompare(a.d));
+  const recent=un.filter(v=>v.d&&!seen.has(v.n)&&!/requested by learner/i.test(v.src||'')&&(Date.now()-Date.parse(v.d))/864e5<=21).sort((a,b)=>b.d.localeCompare(a.d));
   const out=[];let i=0,j=0;while(i<tw.length||j<recent.length){if(i<tw.length)out.push(tw[i++]);if(i<tw.length)out.push(tw[i++]);if(j<recent.length)out.push(recent[j++])}
   const inn=new Set(out.map(v=>v.n));return out.concat(un.filter(v=>!inn.has(v.n)&&!isEDB(v)).sort((a,b)=>(b.d||'0').localeCompare(a.d||'0')||b.n-a.n));
 }

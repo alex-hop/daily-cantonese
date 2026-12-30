@@ -1,6 +1,6 @@
 /* Daily Cantonese offline support: keeps the app and its data on the phone so it opens without a connection.
    When you upload a new version, change VERSION so phones fetch the new files. */
-const VERSION='dc-2026-12-30-7';
+const VERSION='dc-2026-12-30-9';
 const FILES=["./", "index.html", "manifest.webmanifest", "vocab.json", "grammar.json", "stories.json", "idioms.json", "map.json", "tags.json", "sdv.json", "bosses.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!=='dc-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
