@@ -15,7 +15,7 @@
 <title>Daily Cantonese</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Silkscreen&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&family=Silkscreen&family=Atkinson+Hyperlegible:wght@400;700&text=1&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#141012);--ink:light-dark(#1c1a1b,#f3eeee);--mute:light-dark(#6b6466,#a59c9e);
@@ -29,7 +29,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{--bg:light-dark(color-mix(in srgb,var(--red) 7%,#ffffff),color-mix(in srgb,var(--red) 16%,#0b090c));--card:light-dark(color-mix(in srgb,var(--red) 11%,#fbf8f8),color-mix(in srgb,var(--red) 24%,#16121a));--line:light-dark(color-mix(in srgb,var(--red) 18%,#e9e3e4),color-mix(in srgb,var(--red) 32%,#2a2329));--accent:light-dark(var(--red),color-mix(in srgb,var(--red) 50%,#ffffff));--mute:light-dark(color-mix(in srgb,var(--red) 18%,#6b6466),color-mix(in srgb,var(--red) 22%,#aaa2a6));
-  background:linear-gradient(180deg,color-mix(in srgb,var(--red) 14%,var(--bg)) 0,var(--bg) 340px) var(--bg) fixed;color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+  background:linear-gradient(180deg,color-mix(in srgb,var(--red) 14%,var(--bg)) 0,var(--bg) 340px) var(--bg) fixed;color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible","Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -82,8 +82,10 @@ h2{font-size:18px;margin:22px 0 10px}
 .stats b{display:block;font-size:24px;font-weight:800;line-height:1.1}
 .stats small{color:var(--mute);font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;flex-wrap:wrap}
-.seg button{min-width:44px;min-height:40px;border-radius:9px;font-weight:700;padding:0 10px}
+[hidden]{display:none!important}
+.seg{display:flex;background:var(--card);border-radius:12px;padding:3px;flex-wrap:nowrap;flex:none}
+.seg button{min-width:44px;min-height:40px;border-radius:9px;font-weight:700;padding:0 10px;white-space:nowrap}
+.row>span{flex:1}.row>span small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
 .seg button[aria-pressed=true]{background:var(--red);color:var(--onred)}
 .foot{color:var(--mute);font-size:13px;padding-bottom:24px}
 /* tabs */
@@ -209,7 +211,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .sitem .done{color:var(--ok);font-weight:800;white-space:nowrap}
 .stext{font-family:var(--zh);font-size:26px;line-height:1.2;margin:14px 0;display:flex;flex-wrap:wrap;gap:6px 2px;align-items:flex-end}
 .stext .w{display:inline-flex;flex-direction:column;align-items:center;border-radius:6px;padding:2px 1px;cursor:pointer}
-.stext .w small{font-family:"Plus Jakarta Sans",sans-serif;font-size:13px;color:var(--accent);font-weight:700;min-height:16px;white-space:nowrap}
+.stext .w small{font-family:"Atkinson Hyperlegible","Plus Jakarta Sans",sans-serif;font-size:13px;color:var(--accent);font-weight:700;min-height:16px;white-space:nowrap}
 .stext .w.on{background:var(--okbg)}
 .stext .pn{align-self:flex-end}
 .stext.nojp .w small{display:none}
@@ -231,7 +233,7 @@ h2{font-size:18px;margin:22px 0 10px}
 .mseg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .mapwrap{position:relative;line-height:0;background:#aadaff;border-radius:16px;overflow:hidden}
 .mapwrap svg{display:block;width:100%;height:auto}
-.mapwrap svg text{font-family:"Plus Jakarta Sans",var(--zh),sans-serif}
+.mapwrap svg text{font-family:"Atkinson Hyperlegible","Plus Jakarta Sans",var(--zh),sans-serif}
 .mnode{position:absolute;width:40px;height:40px;transform:translate(-50%,-50%);border-radius:50%}
 .mnode:focus-visible{outline:3px solid var(--gold)}
 .mleg{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12px;color:var(--mute);font-weight:600;margin:8px 0 0}
@@ -380,7 +382,18 @@ const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(
 const pick=a=>a[Math.random()*a.length|0];
 const hash=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return 'g'+h.toString(36)};
 
-let ST=[],V=[],G=[],byN=new Map(),dict=new Set();
+let ST=[],V=[],G=[],byN=new Map(),dict=new Set(),DUPS=[];
+/* Jyutping from the school word lists comes in dictionary form: ①a ②b for senses, a / b for alternatives,
+   a [b] where b is the colloquial changed-tone reading, and † as an inventory flag. Show one clean reading
+   (the colloquial one where there is one) and keep the rest so typing any of them counts as right. */
+function cleanJ(v){const raw=String(v.j||'');if(!/[†①-⑩\/\[]/.test(raw))return;
+  const groups=raw.replace(/†/g,' ').split(/[①-⑩]/).map(x=>x.trim()).filter(Boolean);
+  let alts=groups.flatMap(a=>{const br=[...a.matchAll(/\[([^\]]*)\]/g)].map(m=>m[1].trim()).filter(Boolean);return br.concat(a.replace(/\[[^\]]*\]/g,' ').split(/\s*\/\s*/))});
+  alts=[...new Set(alts.map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean))];
+  if(alts.length){v.j=alts[0];if(alts.length>1)v.ja=alts}}
+/* the same word logged twice (same characters, reading and meaning): study it as one card */
+function findDups(){const seen=new Map();DUPS=[];V=V.filter(v=>{const k=v.t+'|'+v.j+'|'+v.e;const f=seen.get(k);if(f){DUPS.push([v.n,f.n]);return false}seen.set(k,v);return true})}
+function dupFix(m){if(!m||!m.cards)return m;DUPS.forEach(([d,k])=>{const cd=m.cards['c'+d];if(cd){if(!m.cards['c'+k])m.cards['c'+k]=cd;delete m.cards['c'+d]}});return m}
 const DEF={v:2,updated:0,cards:{},gram:{},idi:{},days:{},frozen:{},
   set:{np:5,simp:false,audio:true,order:'map',goal:1000},
   lvl:1,coins:100,hints:2,chances:1,freezes:1,owned:{},eq:{skin:1,hc:4,ec:2,shape:'face 4',eyes:'eyes 1',brow:'brow 1',nose:'nose 1',mouth:'mouth 1',thair:'thair 7',bhair:'bhair 8',beard:'',mark:'',mark2:'',shirt:'shirt 1',sleeve:'regular sleeves',sc:1,tc:1,htc:1,ac:1,hat:'',top:'',acc:'',ear:'',held:'',bg:'plain',theme:'classic'},mapv:1,ava2:1,por:1,sdv1:1,
@@ -954,7 +967,7 @@ function merge(o){
   if(!o.por){m.por=1;let rf=0;Object.keys(m.owned||{}).forEach(k=>{if(k.startsWith('bot:')){rf+=BOTP[k.slice(4)]||0;delete m.owned[k]}});m.coins=(m.coins||0)+rf;if(rf)m.porRefund=rf}
   if(!o.ava2){m.ava2=1;const oe=o.eq||{};m.eq.skin=[1,3,5,7][oe.skin|0]??1;m.eq.hc=[0,1,3,7][oe.hc|0]??0}
   if(!o.v||o.v<2){m.v=2;m.lvl=Math.max(1,(()=>{let L=1;const x=Object.values(m.days||{}).reduce((a,b)=>a+(+b||0),0);while(xpFor(L+1)<=x)L++;return L})());m.coins=100+Math.floor(Object.values(m.days||{}).reduce((a,b)=>a+(+b||0),0)/2)}
-  return m;
+  return dupFix(m);
 }
 function loadLocal(){try{const t=localStorage.getItem(LK);if(t){const o=JSON.parse(t);if(o&&o.cards)S=merge(o)}}catch(e){}}
 function save(){S.updated=Date.now();try{localStorage.setItem(LK,JSON.stringify(S))}catch(e){}dirty=true;flush()}
@@ -1054,12 +1067,12 @@ function distract(v,field,k=3){
   for(const w of [...share.slice(0,field==='e'?1:2),...same,...shuf(V)]){if(out.length>=k)break;if(!ok(w))continue;seen.add(w[field]);out.push(w[field])}
   return out;
 }
-function toneVariants(j,k=3){
+function toneVariants(j,k=3,ex){
   const syl=j.split(' '),out=new Set();
   for(let tries=0;out.size<k&&tries<200;tries++){
     const s=syl.slice();const n=syl.length>1&&Math.random()<.35?2:1;
     for(let m=0;m<n;m++){const i=Math.random()*s.length|0;const base=s[i].replace(/[1-6]$/,'');const cur=s[i].slice(-1);let t;do{t=String(1+(Math.random()*6|0))}while(t===cur);s[i]=base+t}
-    const r=s.join(' ');if(r!==j)out.add(r);
+    const r=s.join(' ');if(r!==j&&!(ex||[]).includes(r))out.add(r);
   }
   return [...out];
 }
@@ -1139,7 +1152,8 @@ function home(){
   const doneToday=(S.days[dayKey(t)]||0)>0;
   const d14=[...Array(14)].map((_,i)=>[S.days[dayKey(t-13+i)]||0,!!S.frozen[dayKey(t-13+i)]]),mx=Math.max(30,...d14.map(a=>a[0]));
   const total=p.due.length+p.nw.length*2+p.gd.length+p.gn.length*2;
-  const bits=[p.due.length&&p.due.length+' reviews',p.nw.length&&p.nw.length+' new words',(p.gn.length||p.gd.length)&&'grammar'].filter(Boolean).join(' · ');
+  const dueAll=dueList().length;
+  const bits=[p.due.length&&(dueAll>p.due.length?`${p.due.length} of ${dueAll} reviews`:p.due.length+' reviews'),p.nw.length&&p.nw.length+' new words',(p.gn.length||p.gd.length)&&'grammar'].filter(Boolean).join(' · ');
   const wx=weekXP(),wk=weekStart(t),claimable=wx>=S.set.goal&&!S.weeks[wk];
   app.innerHTML=`<div class="scrollv">
   <section class="hero pad">
@@ -1163,7 +1177,7 @@ function home(){
     <h2>Practice modes</h2>
     <div class="modes">${MODES.map(m=>{const lock=false;return `<button class="mode${lock?' locked':''}" data-mode="${m.id}"><span class="zh">${m.zh}</span><b>${esc(m.name)}</b><small>${lock?`Unlocks at level ${m.lvl}`:(m.id==='cards'?flashSummary():esc(m.d))}</small></button>`}).join('')}</div>
     <h2>Progress</h2>
-    <div class="stats"><div><b>${p.due.length}</b><small>due today</small></div><div><b>${learned}</b><small>learning</small></div><div><b>${strong}</b><small>strong</small></div></div>
+    <div class="stats"><div><b>${dueAll}</b><small>due today</small></div><div><b>${learned}</b><small>learning</small></div><div><b>${strong}</b><small>strong</small></div></div>
     <div style="height:20px"></div>
   </section></div>${tabsHTML()}`;
   bindTabs();
@@ -1182,10 +1196,10 @@ function settings(){
     <div class="row"><span>New words a day</span><div class="seg" id="np">${[3,5,8,12].map(n=>`<button aria-pressed="${S.set.np===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
     <div class="row"><span>Weekly goal</span><div class="seg" id="goal">${[500,1000,1500].map(n=>`<button aria-pressed="${S.set.goal===n}" data-v="${n}">${n}</button>`).join('')}</div></div>
     <div class="row"><span>Show simplified</span><div class="seg" id="simp"><button aria-pressed="${!S.set.simp}" data-v="0">Off</button><button aria-pressed="${S.set.simp}" data-v="1">On</button></div></div>
-    <div class="row"><span>Audio${voice?'':' (no Cantonese voice found)'}</span><div class="seg" id="audio"><button aria-pressed="${!S.set.audio}" data-v="0">Off</button><button aria-pressed="${S.set.audio}" data-v="1">On</button></div></div>
-    <div class="row"><span>Jyutping under words</span><div class="seg" id="jph"><button aria-pressed="${S.set.jph!==1}" data-v="0">Show</button><button aria-pressed="${S.set.jph===1}" data-v="1">Tap to show</button></div></div>
+    <div class="row"><span>Audio${voice?'':'<small>No Cantonese voice on this device</small>'}</span><div class="seg" id="audio"><button aria-pressed="${!S.set.audio}" data-v="0">Off</button><button aria-pressed="${S.set.audio}" data-v="1">On</button></div></div>
+    <div class="row"><span>Jyutping under words</span><div class="seg" id="jph"><button aria-pressed="${S.set.jph!==1}" data-v="0">Show</button><button aria-pressed="${S.set.jph===1}" data-v="1">On tap</button></div></div>
     <div class="row"><span>Speech speed</span><div class="seg" id="rate"><button aria-pressed="${(S.set.rate||.85)<.8}" data-v=".6">Slow</button><button aria-pressed="${(S.set.rate||.85)>=.8}" data-v=".85">Normal</button></div></div>
-    <div class="row"><span>Timers in boss fights</span><div class="seg" id="btm"><button aria-pressed="${S.set.btimer!==0}" data-v="1">On</button><button aria-pressed="${S.set.btimer===0}" data-v="0">Off</button></div></div>
+    <div class="row"><span>Timers in boss fights</span><div class="seg" id="btm"><button aria-pressed="${S.set.btimer===0}" data-v="0">Off</button><button aria-pressed="${S.set.btimer!==0}" data-v="1">On</button></div></div>
     <div class="row"><span>Appearance</span><div class="seg" id="look"><button aria-pressed="${!S.set.look}" data-v="">Auto</button><button aria-pressed="${S.set.look==='light'}" data-v="light">Light</button><button aria-pressed="${S.set.look==='dark'}" data-v="dark">Dark</button></div></div>
     <div class="row"><span>Placement test${S.place?` (last: ${esc(OB_BANDS[S.place.band][2])})`:''}</span><div class="seg"><button id="replace">Take it again</button></div></div>
     <p class="foot">${V.length} words and ${G.length} grammar patterns. Progress is saved ${window.claude?'to your account'+(dbReady?'':' (and this device)'):'on this device'}.</p>
@@ -1486,7 +1500,7 @@ function awardsList(strong){
    ['f100','k','🃏','Card shark','100 flashcard reviews',fc,100,60],['f1000','k','🎴','Deck master','1,000 flashcard reviews',fc,1000,250],['test','k','🚀','Test pilot','Pass a district test-out',st.test||0,1,60],
    ['r1','k','📖','Bookworm','Read a story',reads,1,30],['r10','k','📚','Library card','Read 10 stories',reads,10,120],
    ['shop10','y','🛍️','Shopper','Own 10 shop items',items,10,60],['th10','y','🎨','Theme collector','Own 10 themes',themes,10,100],['fest','y','🏮','In the spirit','Use a festival theme in season',st.fest||0,1,50],['dress','y','👗','Dressed to impress','Wear a hat, top, accessory and earrings',dressed,1,40],['spend','y','💰','Big spender','Spend HK$2,000 in the shop',st.spent||0,2000,100]];
-  {const beat=Object.keys(BG_().beat).length;L.push(['b1','b','⚔️','First blood','Beat your first boss',beat,1,40],['untouch','b','🛡️','Untouchable','Beat a boss without losing any HP',st.untouch||0,1,80],['onehit','b','⚡','One-hit wonder','Beat a boss on your first try',st.firsttry||0,1,60],['slayer','b','💀','Boss slayer','Beat 10 different bosses',beat,10,150],['allboss','b','👑','Boss of bosses','Beat all 24 bosses',beat,24,400],['weekly','b','📅','Sunday warrior','Beat a Sunday boss',st.weekly||0,1,60],['rush','b','🔥','Rush hour hero','Clear a Boss Rush of 5 or more bosses',st.rush||0,1,120],['gear','b','🗡️','Armed and ready','Own a weapon and armour',bestGear('w')&&bestGear('a')?1:0,1,40])}
+  {const beat=Object.keys(BG_().beat).length;L.push(['b1','b','⚔️','First blood','Beat your first boss',beat,1,40],['untouch','b','🛡️','Untouchable','Beat a boss without losing any HP',st.untouch||0,1,80],['onehit','b','⚡','One-hit wonder','Beat a boss on your first try',st.firsttry||0,1,60],['slayer','b','💀','Boss slayer','Beat 10 different bosses',beat,10,150],['allboss','b','👑','Boss of bosses','Beat all 24 bosses',beat,24,400],['weekly','b','☀️','Sunday warrior','Beat a Sunday boss',st.weekly||0,1,60],['rush','b','🔥','Rush hour hero','Clear a Boss Rush of 5 or more bosses',st.rush||0,1,120],['gear','b','🗡️','Armed and ready','Own a weapon and armour',bestGear('w')&&bestGear('a')?1:0,1,40])}
   if(MAP)MAP.districts.forEach(d=>{const b=DIST_BADGE[d.id]||['📍',d.en];const tp=d.topics||[];const done=isOpen(d.id)?tp.filter(tDone).length:0;L.push(['dist-'+d.id,'d',b[0],b[1],`${d.zh} ${d.en}: finish every topic`,done,Math.max(1,tp.length),50])});
   return L}
 const AWG={m:'Milestones',b:'Bosses',d:'Districts',k:'Skills',h:'Habits',y:'Style'};
@@ -1570,8 +1584,8 @@ function vq(it){
   let q,head='',opts,ans,cls='';
   if(ex==='c2e'){q='What does this mean?';head=wordBlock(v);ans=v.e;opts=[v.e,...distract(v,'e')]}
   else if(ex==='e2c'){q=`Which one means “${esc(v.e)}”?`;ans=v.t;opts=[v.t,...distract(v,'t')];cls=[...v.t].length<=3?'zhopt':'zhs'}
-  else if(ex==='tone'){q='Pick the right tones';head=wordBlock(v)+`<div class="en">${esc(v.e)}</div>`;ans=v.j;opts=[v.j,...toneVariants(v.j)]}
-  else if(ex==='e2j'){q=`How do you say “${esc(v.e)}”?`;ans=v.j;opts=[v.j,...toneVariants(v.j,1),...distract(v,'j',2)]}
+  else if(ex==='tone'){q='Pick the right tones';head=wordBlock(v)+`<div class="en">${esc(v.e)}</div>`;ans=v.j;opts=[v.j,...toneVariants(v.j,3,v.ja)]}
+  else if(ex==='e2j'){q=`How do you say “${esc(v.e)}”?`;ans=v.j;opts=[v.j,...toneVariants(v.j,1,v.ja),...distract(v,'j',2)]}
   else{q='What did you hear?';head=sayBtn(v.t,true);ans=v.t;opts=[v.t,...distract(v,'t')];cls=[...v.t].length<=3?'zhopt':'zhs'}
   opts=shuf(opts);const two=opts.every(o=>[...o].length<=6);
   const kind=it.retry==='again'?'Extra practice':it.retry?'Try again':ex==='tone'?'Tones':ex==='listen'?'Listening':'Vocabulary';
@@ -1612,6 +1626,7 @@ function feedback(ok,html,sayT,it){
     row.insertAdjacentHTML('beforeend',`<div class="rate3">${opts.map(([r,n,c])=>`<button class="go rt rt${r}${r===3?'':' sec'}" ${r===3?'id="next"':''} data-r="${r}"><b>${n}</b><small>${ivlTxt(c[6])}</small></button>`).join('')}</div>`);
     row.querySelectorAll('.rt').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;const store=S[R.o];store[R.k]=r===3?store[R.k]:srsRate(R.base,r,tt);save();advance()})}
   bindSay();if(sayT&&canSpeak()&&ok)speak(sayT);
+  {const st=document.getElementById('stage'),r=st&&st.querySelector('.opt.right');if(r)requestAnimationFrame(()=>{try{r.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}})}
   sess.state='fb';document.getElementById('next').focus();
   if(!(ok&&it&&it.rate))document.getElementById('next').onclick=advance;
   const cb=document.getElementById('chance');
@@ -1738,7 +1753,7 @@ function startMode(id){
 }
 function corrQ(it){
   const [ok,bad,j,e,why]=CORR[it.c],opts=shuf([ok,bad]);
-  shell(`${krow("Tutor's corrections")}<p class="q">Which is right for “${esc(e)}”?</p><div class="opts">${opts.map((o,i)=>`<button class="opt zhs" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,'');
+  shell(`${krow('Corrections')}<p class="q">Which is right for “${esc(e)}”?</p><div class="opts">${opts.map((o,i)=>`<button class="opt zhs" data-i="${i}">${esc(o)}</button>`).join('')}</div>`,'');
   mcBind(opts,ok,good=>{mark(good,true,it);if(!good)sess.missC=(sess.missC||0)+1;feedback(good,`<span class="zh">${esc(ok)}</span><br>${esc(j)}<br><b>${esc(why)}</b>`,ok,it)});
 }
 const syll=s=>(s.toLowerCase().match(/[a-z]+[1-6]?/g)||[]);
@@ -1751,8 +1766,8 @@ function typeQ(it){
   curHint=()=>{const a=v.j.split(' ');if(it.hn>=a.length-1&&a.length>1||a.length===1&&it.hn>=1)return false;it.hn++;inp.value=a.slice(0,it.hn).join(' ')+' ';inp.focus()};
   const check=()=>{
     if(sess.state!=='ask'||!inp.value.trim())return;
-    const a=syll(v.j),g=syll(inp.value),ok=a.join(' ')===g.join(' ');
-    const sounds=!ok&&a.map(x=>x.replace(/[1-6]$/,'')).join(' ')===g.map(x=>x.replace(/[1-6]$/,'')).join(' ');
+    const g=syll(inp.value),alts=(v.ja||[v.j]).map(syll),ok=alts.some(a=>a.join(' ')===g.join(' '));
+    const sounds=!ok&&alts.some(a=>a.map(x=>x.replace(/[1-6]$/,'')).join(' ')===g.map(x=>x.replace(/[1-6]$/,'')).join(' '));
     sess.state='fb';inp.blur();inp.disabled=true;
     gradeV(it,v,ok,'type');
     feedback(ok,`${sounds?'<b>Right sounds, check the tones.</b><br>':''}<span class="zh">${esc(v.t)}</span> · ${esc(v.j)} · ${esc(v.e)}`,v.t,it);
@@ -1922,7 +1937,7 @@ function sprintStart(){
 }
 function sprintQ(){
   if(!sess||sess.mode!=='sprint')return;
-  const v=pick(sess.pool),opts=shuf([v.j,...toneVariants(v.j)]);sess.state='ask';
+  const v=pick(sess.pool),opts=shuf([v.j,...toneVariants(v.j,3,v.ja)]);sess.state='ask';
   app.innerHTML=`<div class="top pad"><button class="x" id="quit" aria-label="End sprint">×</button><div class="bar"><i style="width:${Math.min(100,sess.score/30*100)}%"></i></div><span class="timer" id="tm">${Math.max(0,Math.ceil((sess.end-Date.now())/1000))}</span></div>
   <div class="stage pad">${krow('Tone sprint · '+sess.score)}${wordBlock(v)}<div class="en">${esc(v.e)}</div><div class="opts g2">${opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>`;
   document.getElementById('quit').onclick=()=>{clearInterval(sprintTimer);show()};
@@ -2213,8 +2228,8 @@ function bfAsk(){if(!BF||BF.dead)return;
   const g=i=>document.getElementById(i);let kind,prompt='',opts=null,ans,cls='';
   if(ex==='c2e'){kind='What does this mean?';prompt=v.t;ans=v.e;opts=[v.e,...distract(v,'e')]}
   else if(ex==='e2c'){kind='Which one means this?';prompt=v.e;ans=v.t;opts=[v.t,...distract(v,'t')];cls='zh'}
-  else if(ex==='tone'){kind='Pick the right tones';prompt=v.t;ans=v.j;opts=[v.j,...toneVariants(v.j)]}
-  else if(ex==='e2j'){kind='How do you say this?';prompt=v.e;ans=v.j;opts=[v.j,...toneVariants(v.j,1),...distract(v,'j',2)]}
+  else if(ex==='tone'){kind='Pick the right tones';prompt=v.t;ans=v.j;opts=[v.j,...toneVariants(v.j,3,v.ja)]}
+  else if(ex==='e2j'){kind='How do you say this?';prompt=v.e;ans=v.j;opts=[v.j,...toneVariants(v.j,1,v.ja),...distract(v,'j',2)]}
   else if(ex==='listen'){kind='What did you hear?';prompt='';ans=v.t;opts=[v.t,...distract(v,'t')];cls='zh'}
   else{kind='Type the Jyutping';prompt=v.t;ans=v.j}
   BF.ans=ans;BF.opts=opts?shuf(opts):null;
@@ -2399,7 +2414,7 @@ addEventListener('keydown',e=>{
 async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u);return r.json()}
 async function start(hd){
   loadLocal();try{const td=today(),ks=Object.keys(S.days).map(Number).filter(k=>k<td&&S.days[k]>0);if(ks.length&&!S.days[td]&&td-Math.max(...ks)>=7)STAT().back=1}catch(e){}
-  try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{AVX=await getJSON('avx.json');Object.values(AVX).forEach(x=>{if(x.img){const i=new Image();i.src=x.img;AVXI[x.img]=i}})}catch(e){AVX={}}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
+  try{[V,G]=await Promise.all([getJSON('vocab.json'),getJSON('grammar.json')]);V.forEach(v=>{cleanJ(v);if(/^EDB/.test(v.src||'')){const s=v.e.split(/;\s*/);if(s.length>3)v.e=s.slice(0,3).join('; ')}});findDups();dupFix(S);try{SDV=await getJSON('sdv.json')}catch(e){SDV=null}try{AVX=await getJSON('avx.json');Object.values(AVX).forEach(x=>{if(x.img){const i=new Image();i.src=x.img;AVXI[x.img]=i}})}catch(e){AVX={}}try{ST=await getJSON('stories.json')}catch(e){ST=[]}try{IDI=await getJSON('idioms.json')}catch(e){IDI=[]}try{const [mp,tg]=await Promise.all([getJSON('map.json'),getJSON('tags.json')]);mp.districts.forEach(d=>d.topics.forEach(x=>{const g=tg[x.id]||{};x.core=g.core||[];x.extra=g.extra||[]}));MAP=mp}catch(e){MAP=null}}
   catch(e){document.getElementById('loadmsg').textContent='Could not load the word list. Reload to try again.';return}
   V.forEach(v=>{byN.set(v.n,v);dict.add(v.t)});G.forEach(g=>g.k=hash(g.p));
   findVoice();
